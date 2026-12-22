@@ -12,7 +12,7 @@ function comment(id: string, parent: string | null = null): PostComment {
     deleted_at: null,
     removed_at: null,
     author: { username: 'nina', display_name: 'Nina', avatar_path: null },
-  } as PostComment;
+  };
 }
 
 describe('buildThread', () => {

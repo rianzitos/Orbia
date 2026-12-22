@@ -29,7 +29,7 @@ import type { FeedSort } from '../../core/models';
       font-size: var(--text-2xl);
       line-height: 1.3;
       letter-spacing: -0.03em;
-      color: color-mix(in srgb, var(--soft) 62%, var(--page));
+      color: color-mix(in srgb, var(--soft) 75%, var(--page));
       border-radius: 4px;
       transition: color 160ms;
     }

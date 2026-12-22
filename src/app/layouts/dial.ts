@@ -45,7 +45,7 @@ const REACH = 5;
   },
   template: `
     <div class="disc"></div>
-    <div class="core"><ng-content /></div>
+    <aside class="core" aria-label="Resumo"><ng-content /></aside>
 
     <nav aria-label="Comunidades">
       <ul>

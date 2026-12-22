@@ -57,9 +57,11 @@ import { OrbitContext } from './orbit-context';
       width: 4rem;
       margin-inline: auto;
     }
+    /* Branco sobre o violeta da marca só é legível em texto grande. */
     .count {
-      font-weight: 600;
-      font-size: var(--text-sm);
+      font-weight: 700;
+      font-size: var(--text-lg);
+      line-height: 1.2;
     }
     .invite {
       min-height: 2.5rem;

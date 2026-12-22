@@ -38,7 +38,7 @@
     "enabled": true,
     "file_size_limit": "5MiB",
     // Os buckets e as regras de acesso nascem na migration. Aqui entram só as imagens das
-    // publicações de exemplo: `npx supabase seed buckets` envia a pasta.
+    // publicações de exemplo, que `npm run db:start` envia depois de criar o banco.
     "buckets": {
       "post-images": {
         "public": true,
