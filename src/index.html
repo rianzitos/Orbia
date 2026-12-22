@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <title>ORBIA</title>
+    <base href="/" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Comunidades, conversas e tier lists. Encontre a sua órbita."
+    />
+    <meta name="theme-color" content="#F9FAFB" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0B0F19" media="(prefers-color-scheme: dark)" />
+    <meta property="og:title" content="ORBIA" />
+    <meta property="og:description" content="Different interests. Infinite connections." />
+    <link rel="icon" type="image/svg+xml" href="brand/orbia-symbol.svg" />
+    <script>
+      // Antes do Angular carregar, para a página não piscar no tema errado.
+      try {
+        const saved = localStorage.getItem('orbia-theme');
+        if (saved) document.documentElement.dataset.theme = saved;
+      } catch {}
+    </script>
+  </head>
+  <body>
+    <app-root></app-root>
+  </body>
+</html>
