@@ -53,6 +53,13 @@ type PostInsert = Database['public']['Tables']['posts']['Insert'];
 
 const PAGE_SIZE = 12;
 
+// Por qual coluna cada ordenação ordena. O satisfies obriga a ter uma linha para cada
+// FeedSort: criou uma ordenação nova, o TypeScript aponta para cá.
+const SORT_COLUMN = {
+  hot: 'hot_rank',
+  recent: 'created_at',
+} as const satisfies Record<FeedSort, keyof FeedPost>;
+
 // O feed pede coluna por coluna para não baixar o texto completo de cada publicação.
 const FEED_COLUMNS =
   'id, type, title, excerpt, is_truncated, image_path, image_width, image_height, image_alt, ' +
@@ -69,7 +76,7 @@ export class Posts {
    * por número: se alguém publicar enquanto a pessoa rola, nada se repete nem some.
    */
   async feed(query: FeedQuery, after: Cursor | null, signal?: AbortSignal): Promise<FeedPage> {
-    const column = query.sort === 'hot' ? 'hot_rank' : 'created_at';
+    const column = SORT_COLUMN[query.sort];
 
     let request = this.db
       .from('feed_posts')

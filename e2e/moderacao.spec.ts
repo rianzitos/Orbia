@@ -2,6 +2,8 @@ import { expect, test } from '@playwright/test';
 import { createCommunity, signIn, signUp } from './pessoas';
 
 test('denúncia vira decisão, e a decisão pode ser desfeita', async ({ page, browser }) => {
+  test.slow(); // dois navegadores e a jornada mais longa: precisa de um limite maior
+
   // Responsável pela comunidade publica algo.
   await signUp(page, 'Dora Responsável');
   const slug = await createCommunity(page);

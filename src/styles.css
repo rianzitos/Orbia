@@ -24,7 +24,7 @@
   --soft: light-dark(#596178, #a7b0c4);
   --line: light-dark(#d5dae5, #2a3448);
 
-  /* O violeta da marca com texto branco pequeno dá 4,3:1, abaixo do mínimo de
+  /* O violeta da marca com texto branco pequeno dá 4,46:1, abaixo do mínimo de
      4,5:1. Para botões com texto, um passo mais escuro. */
   --action: #5457e5;
   --link: light-dark(#4a4dd8, #a5a7fb);
