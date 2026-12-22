@@ -210,7 +210,9 @@ create policy "itens seguem a publicação" on public.tier_items
 
 -- Denúncias: só quem denunciou e a moderação enxergam ----------------------------------------------------------------
 
-grant select on public.reports to authenticated;
+-- Sem reporter_id: a moderação avalia o conteúdo sem saber quem denunciou.
+grant select (id, community_id, target_type, target_id, reason, details, status, created_at, resolved_at)
+  on public.reports to authenticated;
 grant insert (target_type, target_id, reason, details) on public.reports to authenticated;
 
 create policy "denúncia é reservada" on public.reports

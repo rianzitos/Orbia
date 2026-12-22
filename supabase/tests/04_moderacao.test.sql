@@ -47,7 +47,7 @@ insert into posts (id, community_id, type, title, body)
 values ('a0000000-0000-0000-0000-000000000001', 'c0000000-0000-0000-0000-000000000001', 'text', 'Post da Bia', 'Corpo do post');
 reset role;
 
-select plan(24);
+select plan(25);
 
 select tests.login('caio');
 insert into comments (id, post_id, body) values
@@ -75,6 +75,7 @@ select throws_ok($$ select set_member_role('c0000000-0000-0000-0000-000000000001
 -- Moderar --------------------------------------------------------------------------------
 select tests.login('ana');
 select is((select count(*) from moderation_queue('c0000000-0000-0000-0000-000000000001'))::int, 2, 'responsável vê a fila');
+select throws_ok($$ select reporter_id from reports $$, '42501', null, 'mas não vê quem denunciou');
 select lives_ok($$ select moderate_content('comment', 'b0000000-0000-0000-0000-000000000001', 'remove', 'ofensa') $$, 'remove o comentário');
 select lives_ok($$ select moderate_content('post', 'a0000000-0000-0000-0000-000000000001', 'dismiss_reports') $$, 'descarta a denúncia');
 select is((select count(*) from moderation_queue('c0000000-0000-0000-0000-000000000001'))::int, 0, 'a fila esvazia');
