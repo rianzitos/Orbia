@@ -1,0 +1,65 @@
+# Decisões
+
+Por que as coisas são como são. Cada item diz o que foi escolhido, o motivo e o que se perde com isso.
+
+## Produto
+
+**Visitante lê tudo; participar exige conta.** Ninguém cria conta para descobrir se vale a pena. Para publicar é preciso entrar na comunidade; para votar e comentar, basta ter conta.
+
+**Todas as comunidades são públicas.** Comunidade privada muda a regra de leitura de todas as tabelas. Fica para depois, com calma.
+
+**Só quem publicou edita a tier list.** Tier list colaborativa é outro produto: pede histórico, conflito e permissão por pessoa.
+
+**Respostas em até três níveis.** Mais fundo que isso, no celular, sobra uma coluna de texto com três palavras. No último nível, a resposta entra ao lado.
+
+**Comentário apagado com respostas vira "comentário apagado".** Sumir com ele deixaria a conversa sem sentido.
+
+**A moderação não vê quem denunciou.** O banco não entrega essa coluna para ninguém, nem pela API. Protege quem denuncia e evita retaliação.
+
+## Arquitetura
+
+**Sem back-end próprio.** O Supabase gera a API, e as regras vivem no Postgres. Menos código para manter e a regra vale para qualquer cliente. *O que se perde:* a lógica em SQL exige saber SQL, e tarefas longas pediriam Edge Functions.
+
+**GRANT por coluna, além da RLS.** RLS decide a linha, não a coluna. Sem o GRANT, alguém poderia editar a própria publicação e colocar 9999 votos nela.
+
+**Contadores guardados, mantidos por trigger.** Ver [capítulo 4](aprender/4-supabase.md#triggers-o-que-acontece-junto). *O que se perde:* uma publicação muito votada no mesmo segundo faz uma pequena fila naquela linha.
+
+**Sem tabela `tier_lists`.** A especificação previa uma. Como ela só teria o id da publicação, categorias e itens apontam direto para `posts`. Uma tabela e um `join` a menos.
+
+**Id criado no navegador.** Tentar de novo depois de uma falha não duplica a publicação.
+
+**`resource()` para carregar e `FeedStore` para o que cresce.** `resource` troca o valor inteiro, e o feed precisa somar páginas.
+
+**Reactive Forms.** É o que a especificação pede e o que o mercado usa. *Próximo passo natural:* Signal Forms.
+
+## Interface
+
+**A marca é a estrutura, não um enfeite.** O logo é um anel aberto com um ponto. Dele saem o disco de navegação, o símbolo das comunidades, o anel do voto e a tier list. Trocar o logo de lugar não bastaria para isso parecer outro site.
+
+**Sem cartões.** O conteúdo se separa por espaço e tipografia. Cartão em volta de tudo faz todo item parecer igual.
+
+**Ciano quer dizer "você".** Aparece no item selecionado do disco, no seu voto e na melhor categoria. Fora do logo, não decora mais nada, para continuar significando algo.
+
+**Botões um tom abaixo do violeta da marca.** Branco sobre `#6366f1` dá contraste de 4,46, e o mínimo é 4,5. A cor exata ficou nas áreas grandes.
+
+**Tier list tem duas formas de ler.** A órbita é a cara do projeto; as faixas são mais práticas. No celular, as faixas vêm primeiro, porque os nomes não cabem entre os anéis.
+
+**Tudo que se arrasta também se faz por menu.** Funciona com teclado, leitor de tela e dedo.
+
+## Segurança
+
+**Imagens refeitas no navegador.** Ficam leves e perdem os metadados, como a localização. *Limite:* alguém pode enviar um arquivo direto pela API sem passar por isso. O banco ainda limita tipo, tamanho e pasta.
+
+**Markdown com lista do que pode.** Ver [capítulo 3](aprender/3-interface.md#segurança-no-texto-dos-outros).
+
+**Limite de frequência no banco.** Publicar, comentar, denunciar e criar comunidade têm teto por tempo. Não segura um ataque grande; segura o abuso comum.
+
+## O que ficou de fora
+
+Em ordem do que faria mais diferença:
+
+1. **Excluir a própria conta.** Hoje depende de quem mantém o site.
+2. **Notificação de resposta.** É o que faz a pessoa voltar.
+3. **Página gerada no servidor (SSR).** Melhoraria buscadores e a prévia do link em outras redes.
+4. **Voto em comentário** e publicações salvas.
+5. **Testes de carga.** O desenho foi feito para crescer, mas isso não foi medido.

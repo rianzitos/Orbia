@@ -1,0 +1,59 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+# Um push novo cancela a execução anterior do mesmo branch.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  codigo:
+    name: Lint, testes de unidade e build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      # O lint usa os tipos, e o environment.ts só existe depois deste passo.
+      - run: npm run env
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+
+  sistema:
+    name: Banco e fluxo completo
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Sobe o Supabase local
+        run: npm run db:start
+      - name: Aponta o site para ele
+        run: |
+          npx supabase status -o env \
+            --override-name api.url=SUPABASE_URL \
+            --override-name auth.publishable_key=SUPABASE_PUBLISHABLE_KEY \
+            | grep -E '^SUPABASE_(URL|PUBLISHABLE_KEY)=' > .env
+      - run: npm run test:db
+      - run: npx playwright install --with-deps chromium
+      - run: npm run e2e
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: playwright
+          path: playwright-report
+          retention-days: 7

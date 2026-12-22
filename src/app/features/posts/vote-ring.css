@@ -1,0 +1,73 @@
+:host {
+  display: flex;
+  align-items: center;
+  width: fit-content;
+}
+
+button {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  color: var(--soft);
+  transition: color 140ms;
+}
+button svg {
+  width: 1.375rem;
+  height: 1.375rem;
+}
+button:hover {
+  color: var(--ink);
+}
+button[aria-pressed='true'] {
+  color: var(--ink);
+}
+
+.gauge {
+  position: relative;
+  width: 3.25rem;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+}
+.gauge svg {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+}
+.track {
+  stroke: var(--line);
+}
+.share {
+  stroke: var(--violet);
+  transition: stroke-dashoffset 480ms var(--ease-orbit);
+}
+.needle {
+  transform-origin: 28px 28px;
+  transition: rotate 480ms var(--ease-orbit);
+}
+.needle circle {
+  fill: var(--violet);
+}
+.up .share {
+  stroke: var(--signal);
+}
+.up .needle circle {
+  fill: var(--signal);
+}
+.down .share {
+  stroke: var(--soft);
+}
+.down .needle circle {
+  fill: var(--ink);
+}
+
+.score {
+  position: relative;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.0625rem;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}

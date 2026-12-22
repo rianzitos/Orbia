@@ -1,0 +1,308 @@
+import { Component, computed, inject, input, resource, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { toAppError } from '../../core/errors';
+import type { CommunityRole, ModerationAction, QueueItem } from '../../core/models';
+import { Session } from '../../core/session';
+import { Avatar } from '../../shared/avatar';
+import { plural } from '../../shared/format';
+import { Loader } from '../../shared/loader';
+import { Notice } from '../../shared/notice';
+import { TimeAgo } from '../../shared/time-ago';
+import { Toasts } from '../../shared/toasts';
+import { Communities, type Member } from '../communities/communities';
+import { type LogEntry, Moderation, reasonLabel } from './moderation';
+
+const ROLE_NAMES: Record<CommunityRole, string> = {
+  owner: 'Responsável',
+  moderator: 'Moderação',
+  member: 'Participante',
+};
+
+const ACTION_NAMES: Record<Exclude<ModerationAction, 'set_role'>, string> = {
+  remove: 'removeu',
+  restore: 'restaurou',
+  dismiss_reports: 'manteve no ar',
+};
+
+@Component({
+  selector: 'app-moderation-page',
+  imports: [RouterLink, Avatar, TimeAgo, Loader, Notice],
+  template: `
+    <div class="page-column">
+      @if (community.error()) {
+        <app-notice heading="Não deu para abrir esta comunidade" [text]="problem()">
+          <a routerLink="/comunidades" class="btn btn-line">Explorar comunidades</a>
+        </app-notice>
+      } @else if (!community.hasValue() || communities.isLoadingMine()) {
+        <app-loader />
+      } @else if (!canModerate()) {
+        <app-notice heading="Só a moderação vê esta página">
+          <a [routerLink]="['/c', slug()]" class="btn btn-line">Voltar para a comunidade</a>
+        </app-notice>
+      } @else {
+        <h1 class="text-2xl">Moderação de {{ community.value().name }}</h1>
+        <p class="mt-2">
+          <a class="link" [routerLink]="['/c', slug()]">Voltar para a comunidade</a>
+        </p>
+
+        <section class="mt-10" aria-labelledby="queue-heading">
+          <h2 id="queue-heading" class="text-xl">Denúncias abertas</h2>
+          @if (queue.error()) {
+            <app-notice
+              heading="As denúncias não carregaram"
+              [retryable]="true"
+              (retry)="queue.reload()"
+            />
+          } @else {
+            <ul class="mt-2">
+              @for (item of queue.value(); track item.target_id) {
+                <li class="entry">
+                  <p class="text-sm font-semibold">{{ reports(item) }}: {{ reasons(item) }}</p>
+                  <blockquote class="excerpt">
+                    @if (item.title) {
+                      <strong>{{ item.title }}</strong>
+                    }
+                    {{ item.excerpt }}
+                  </blockquote>
+                  @for (note of item.details; track $index) {
+                    <p class="mt-2 text-sm text-soft">Quem denunciou disse: “{{ note }}”</p>
+                  }
+                  <p class="mt-2 text-sm text-soft">
+                    Escrito por
+                    <a class="link" [routerLink]="['/u', item.author_username]">{{
+                      '@' + item.author_username
+                    }}</a>.
+                    <a class="link" [routerLink]="['/p', item.post_id]">Ver na página</a>
+                  </p>
+                  <div class="mt-4 flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      class="btn btn-danger"
+                      [disabled]="busy()"
+                      (click)="decide(item, 'remove')"
+                    >
+                      Remover
+                    </button>
+                    <button
+                      type="button"
+                      class="btn btn-line"
+                      [disabled]="busy()"
+                      (click)="decide(item, 'dismiss_reports')"
+                    >
+                      Manter no ar
+                    </button>
+                  </div>
+                </li>
+              } @empty {
+                @if (!queue.isLoading()) {
+                  <li class="py-4 text-soft">Nenhuma denúncia para avaliar.</li>
+                }
+              }
+            </ul>
+          }
+        </section>
+
+        <section class="mt-12" aria-labelledby="log-heading">
+          <h2 id="log-heading" class="text-xl">Registro</h2>
+          <p class="mt-1 text-sm text-soft">Toda decisão fica aqui, visível para quem modera.</p>
+          <ul class="mt-2">
+            @for (entry of log.value(); track entry.id) {
+              <li class="entry">
+                <p>
+                  <strong>{{ entry.moderator?.display_name ?? 'Conta apagada' }}</strong>
+                  {{ describe(entry) }}
+                  <span class="text-soft"><app-time-ago [date]="entry.created_at" /></span>
+                </p>
+                @if (entry.reason && entry.action !== 'set_role') {
+                  <p class="mt-1 text-sm text-soft">Motivo: {{ entry.reason }}</p>
+                }
+                @if (entry.content_snapshot) {
+                  <blockquote class="excerpt">{{ entry.content_snapshot }}</blockquote>
+                }
+                @if (canRestore(entry.target_id, entry.id)) {
+                  <button
+                    type="button"
+                    class="btn btn-line mt-3"
+                    [disabled]="busy()"
+                    (click)="restore(entry)"
+                  >
+                    Restaurar
+                  </button>
+                }
+              </li>
+            } @empty {
+              @if (!log.isLoading()) {
+                <li class="py-4 text-soft">Nenhuma decisão registrada ainda.</li>
+              }
+            }
+          </ul>
+        </section>
+
+        <section class="mt-12" aria-labelledby="members-heading">
+          <h2 id="members-heading" class="text-xl">Participantes</h2>
+          <ul class="mt-3">
+            @for (member of members.value(); track member.person.id) {
+              <li class="flex min-h-14 items-center gap-3">
+                <app-avatar [person]="member.person" />
+                <a
+                  class="min-w-0 flex-1 truncate font-semibold hover:underline"
+                  [routerLink]="['/u', member.person.username]"
+                  >{{ member.person.display_name }}</a
+                >
+                @if (isOwner() && member.role !== 'owner') {
+                  <select
+                    #choice
+                    class="input role"
+                    [attr.aria-label]="'Papel de ' + member.person.display_name"
+                    [value]="member.role"
+                    [disabled]="busy()"
+                    (change)="
+                      setRole(member, choice.value === 'moderator' ? 'moderator' : 'member')
+                    "
+                  >
+                    <option value="member" [selected]="member.role === 'member'">
+                      Participante
+                    </option>
+                    <option value="moderator" [selected]="member.role === 'moderator'">
+                      Moderação
+                    </option>
+                  </select>
+                } @else {
+                  <span class="text-sm text-soft">{{ roleNames[member.role] }}</span>
+                }
+              </li>
+            }
+          </ul>
+        </section>
+      }
+    </div>
+  `,
+  styles: `
+    .entry {
+      padding: 1.25rem 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .excerpt {
+      margin-top: 0.625rem;
+      padding-left: 1rem;
+      border-left: 3px solid var(--line);
+      overflow-wrap: anywhere;
+    }
+    .excerpt strong {
+      display: block;
+    }
+    .role {
+      width: auto;
+      min-height: 2.75rem;
+      font-size: var(--text-sm);
+    }
+  `,
+})
+export class ModerationPage {
+  private readonly moderation = inject(Moderation);
+  private readonly session = inject(Session);
+  private readonly toasts = inject(Toasts);
+  protected readonly communities = inject(Communities);
+
+  readonly slug = input.required<string>();
+
+  protected readonly roleNames = ROLE_NAMES;
+  protected readonly busy = signal(false);
+
+  protected readonly community = resource({
+    params: () => this.slug(),
+    loader: ({ params: slug }) => this.communities.bySlug(slug),
+  });
+  protected readonly problem = computed(() => toAppError(this.community.error()).message);
+
+  private readonly communityId = computed(() =>
+    this.community.hasValue() ? this.community.value().id : '',
+  );
+  protected readonly canModerate = computed(() => this.communities.canModerate(this.communityId()));
+  protected readonly isOwner = computed(
+    () => this.communities.roleIn(this.communityId()) === 'owner',
+  );
+
+  // Devolver undefined em params deixa o resource parado: quem não modera nem chega a pedir.
+  private readonly allowedId = () => (this.canModerate() ? this.communityId() : undefined);
+  protected readonly queue = resource({
+    params: this.allowedId,
+    loader: ({ params: id }) => this.moderation.queue(id),
+  });
+  protected readonly log = resource({
+    params: this.allowedId,
+    loader: ({ params: id }) => this.moderation.log(id),
+  });
+  protected readonly members = resource({
+    params: this.allowedId,
+    loader: ({ params: id }) => this.communities.members(id),
+  });
+
+  protected reports(item: QueueItem): string {
+    return plural(item.report_count, 'denúncia');
+  }
+
+  protected reasons(item: QueueItem): string {
+    return item.reasons.map(reasonLabel).join(', ');
+  }
+
+  protected describe(entry: LogEntry): string {
+    if (entry.action === 'set_role') {
+      const member = this.members.value()?.find(({ person }) => person.id === entry.target_id);
+      const role = entry.reason === 'moderator' ? 'moderação' : 'participante';
+      return `mudou ${member?.person.display_name ?? 'alguém'} para ${role}`;
+    }
+    const target = entry.target_type === 'comment' ? 'um comentário' : 'uma publicação';
+    return `${ACTION_NAMES[entry.action]} ${target}`;
+  }
+
+  /** Só a decisão mais recente sobre um conteúdo pode ser desfeita, e só se foi remoção. */
+  protected canRestore(targetId: string, entryId: string): boolean {
+    const latest = this.log.value()?.find((entry) => entry.target_id === targetId);
+    return latest?.id === entryId && latest.action === 'remove';
+  }
+
+  protected decide(item: QueueItem, action: ModerationAction): Promise<void> {
+    return this.run(async () => {
+      await this.moderation.act(
+        { type: item.target_type, id: item.target_id },
+        action,
+        this.reasons(item),
+      );
+      this.toasts.ok(action === 'remove' ? 'Conteúdo removido.' : 'Conteúdo mantido no ar.');
+    });
+  }
+
+  protected restore(entry: LogEntry): Promise<void> {
+    return this.run(async () => {
+      const type = entry.target_type === 'comment' ? 'comment' : 'post';
+      await this.moderation.act({ type, id: entry.target_id }, 'restore');
+      this.toasts.ok('Conteúdo restaurado.');
+    });
+  }
+
+  protected setRole(member: Member, role: CommunityRole): Promise<void> {
+    return this.run(async () => {
+      await this.communities.setRole(this.communityId(), member.person.id, role);
+      this.toasts.ok(
+        role === 'moderator'
+          ? `${member.person.display_name} agora modera a comunidade.`
+          : `${member.person.display_name} deixou a moderação.`,
+      );
+    });
+  }
+
+  private async run(action: () => Promise<void>): Promise<void> {
+    this.busy.set(true);
+    try {
+      await action();
+    } catch (error) {
+      this.toasts.error(error);
+    } finally {
+      this.busy.set(false);
+      this.queue.reload();
+      this.log.reload();
+      this.members.reload();
+    }
+  }
+}

@@ -1,0 +1,71 @@
+:host {
+  --face: 2rem;
+  --indent: 2.75rem;
+  display: block;
+}
+
+article {
+  display: grid;
+  grid-template-columns: var(--face) minmax(0, 1fr);
+  gap: 0 0.75rem;
+  padding-top: 0.875rem;
+}
+
+.ghost {
+  width: var(--face);
+  height: var(--face);
+  border-radius: 50%;
+  border: 2px dashed var(--line);
+}
+
+/* A resposta sai da órbita de quem ela responde: uma linha desce do rosto, passa pelo
+   comentário e curva até o rosto da resposta. */
+.answered {
+  position: relative;
+}
+.answered::after {
+  content: '';
+  position: absolute;
+  left: calc(var(--face) / 2 - 1px);
+  top: calc(0.875rem + var(--face) + 0.25rem);
+  bottom: 0;
+  width: 2px;
+  background: var(--line);
+}
+.replies {
+  padding-left: var(--indent);
+}
+.replies > li {
+  position: relative;
+}
+.replies > li::before {
+  content: '';
+  position: absolute;
+  left: calc(var(--face) / 2 - var(--indent) - 1px);
+  top: 0;
+  width: calc(var(--indent) - var(--face) / 2 - 0.25rem);
+  height: calc(0.875rem + var(--face) / 2);
+  border: 2px solid var(--line);
+  border-width: 0 0 2px 2px;
+  border-bottom-left-radius: 1.25rem;
+}
+/* Entre irmãs, a linha continua descendo. */
+.replies > li:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  left: calc(var(--face) / 2 - var(--indent) - 1px);
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--line);
+}
+
+@media (max-width: 39.99rem) {
+  :host {
+    --face: 1.75rem;
+    --indent: 1.625rem;
+  }
+  app-avatar {
+    width: var(--face);
+  }
+}

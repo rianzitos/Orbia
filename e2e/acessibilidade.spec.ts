@@ -1,0 +1,64 @@
+import AxeBuilder from '@axe-core/playwright';
+import { type Page, expect, test } from '@playwright/test';
+import { signIn } from './pessoas';
+
+// O axe encontra o que dá para medir: contraste, campo sem rótulo, papel ARIA errado.
+// Ele não substitui usar o site com teclado e leitor de tela.
+const PUBLIC_PAGES = {
+  feed: '/',
+  comunidade: '/c/padaria',
+  explorar: '/comunidades',
+  'tier list': '/p/20000000-0000-4000-8000-000000000010',
+  busca: '/busca?q=pao',
+  perfil: '/u/tiago',
+  cadastro: '/cadastro',
+  privacidade: '/privacidade',
+};
+
+async function expectNoProblems(page: Page, ignore: string[] = []): Promise<void> {
+  await expect(page.getByRole('heading').first()).toBeVisible();
+  await expect(page.locator('app-loader')).toHaveCount(0);
+  const { violations } = await new AxeBuilder({ page })
+    // O axe trata o disco como um quadrado e acha que os nomes estão em cima do violeta.
+    .exclude('app-dial .label')
+    .disableRules(ignore)
+    .analyze();
+  const problems = violations.flatMap(({ id, nodes }) =>
+    nodes.map((node) => `${id} em ${node.target.join(' ')}: ${node.failureSummary ?? ''}`),
+  );
+  expect(problems).toEqual([]);
+}
+
+for (const theme of ['light', 'dark'] as const) {
+  test.describe(`tema ${theme}`, () => {
+    test.beforeEach(({ page }) =>
+      page.emulateMedia({ colorScheme: theme, reducedMotion: 'reduce' }),
+    );
+
+    for (const [name, path] of Object.entries(PUBLIC_PAGES)) {
+      test(name, async ({ page }) => {
+        await page.goto(path);
+        await expectNoProblems(page);
+      });
+    }
+
+    test('editor de tier list', async ({ page }) => {
+      await signIn(page, 'demo', '/publicar?em=padaria');
+      await page.getByRole('button', { name: 'Tier list' }).click();
+      await page.getByLabel('Itens', { exact: true }).fill('Pudim\nBroa');
+      await page.getByRole('button', { name: 'Adicionar', exact: true }).click();
+      await expectNoProblems(page);
+      await page.getByRole('button', { name: 'Pudim', exact: true }).click();
+      await expect(page.getByRole('menu')).toBeVisible();
+      // Um menu aberto fica por cima da página, fora dos marcos, e isso é o esperado.
+      await expectNoProblems(page, ['region']);
+    });
+
+    test('conta e moderação', async ({ page }) => {
+      await signIn(page, 'demo', '/conta');
+      await expectNoProblems(page);
+      await page.goto('/c/padaria/moderacao');
+      await expectNoProblems(page);
+    });
+  });
+}

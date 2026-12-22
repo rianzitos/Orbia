@@ -1,0 +1,236 @@
+import { computed, signal } from '@angular/core';
+import type { Tier, TierColor, TierItem } from '../../core/models';
+import { TIER_COLOR_KEYS } from './tier-colors';
+
+export const MAX_ITEMS = 60;
+export const MAX_TIERS = 8;
+export const MIN_TIERS = 2;
+export const ITEM_LENGTH = 40;
+export const TIER_LENGTH = 16;
+
+/** O "lugar" dos itens que ainda não foram classificados. */
+export const POOL = 'pool';
+
+export interface DraftItem extends TierItem {
+  id: string;
+}
+
+export interface DraftTier {
+  id: string;
+  label: string;
+  color_key: TierColor;
+  items: DraftItem[];
+}
+
+interface State {
+  tiers: DraftTier[];
+  pool: DraftItem[];
+}
+
+const DEFAULT_LABELS = ['S', 'A', 'B', 'C'];
+
+/**
+ * A tier list enquanto está sendo montada.
+ *
+ * Não conhece a tela nem o servidor: recebe um pedido ("mova este item para lá") e
+ * devolve um estado novo. Por isso dá para testar cada regra sem abrir o navegador.
+ */
+export class TierDraft {
+  private readonly state = signal<State>({
+    tiers: DEFAULT_LABELS.map((label, index) => this.newTier(label, TIER_COLOR_KEYS[index])),
+    pool: [],
+  });
+
+  readonly tiers = computed(() => this.state().tiers);
+  readonly pool = computed(() => this.state().pool);
+  readonly ranked = computed(() => this.tiers().reduce((sum, tier) => sum + tier.items.length, 0));
+  readonly total = computed(() => this.ranked() + this.pool().length);
+  readonly canAddTier = computed(() => this.tiers().length < MAX_TIERS);
+  readonly canRemoveTier = computed(() => this.tiers().length > MIN_TIERS);
+
+  /** O que falta para publicar, ou null se está pronta. */
+  readonly problem = computed(() => {
+    if (this.tiers().some((tier) => tier.label.trim() === '')) {
+      return 'Dê um nome para cada categoria.';
+    }
+    if (this.ranked() === 0) {
+      return 'Coloque pelo menos um item em alguma categoria.';
+    }
+    return null;
+  });
+
+  // Toda imagem que já passou pelo rascunho. No fim, as que sobraram são apagadas.
+  private readonly seenPaths = new Set<string>();
+
+  // O estado de partida. Como toda mudança cria um objeto novo, comparar a referência
+  // basta para saber se a pessoa mexeu em algo.
+  private pristine = this.state();
+
+  isTouched(): boolean {
+    return this.state() !== this.pristine;
+  }
+
+  load(tiers: Tier[], pool: TierItem[]): void {
+    const withId = (item: TierItem): DraftItem => {
+      if (item.image_path) {
+        this.seenPaths.add(item.image_path);
+      }
+      return { ...item, id: crypto.randomUUID() };
+    };
+    this.state.set({
+      tiers: tiers.map((tier) => ({
+        ...tier,
+        id: crypto.randomUUID(),
+        items: tier.items.map(withId),
+      })),
+      pool: pool.map(withId),
+    });
+    this.pristine = this.state();
+  }
+
+  /** O rascunho no formato que o banco entende, sem os ids que só a tela usa. */
+  snapshot(): { tiers: Tier[]; pool: TierItem[] } {
+    const withoutId = ({ label, image_path }: DraftItem): TierItem => ({ label, image_path });
+    return {
+      tiers: this.tiers().map(({ label, color_key, items }) => ({
+        label: label.trim(),
+        color_key,
+        items: items.map(withoutId),
+      })),
+      pool: this.pool().map(withoutId),
+    };
+  }
+
+  /** Um item por linha. Devolve quantos ficaram de fora por causa do limite. */
+  addItems(text: string): number {
+    const labels = text
+      .split('\n')
+      .map((line) => line.trim().slice(0, ITEM_LENGTH).trim())
+      .filter((line) => line !== '');
+    const accepted = labels.slice(0, MAX_ITEMS - this.total());
+    this.state.update((state) => ({
+      ...state,
+      pool: [
+        ...state.pool,
+        ...accepted.map((label) => ({ id: crypto.randomUUID(), label, image_path: null })),
+      ],
+    }));
+    return labels.length - accepted.length;
+  }
+
+  /** `listId` é o id de uma categoria ou POOL. Sem `index`, vai para o fim. */
+  moveItem(itemId: string, listId: string, index = Infinity): void {
+    const item = this.findItem(itemId);
+    if (!item || (listId !== POOL && !this.tiers().some((tier) => tier.id === listId))) {
+      return;
+    }
+    this.mapLists((items, id) => {
+      const others = items.filter((other) => other.id !== itemId);
+      if (id !== listId) {
+        return others;
+      }
+      const at = Math.min(Math.max(index, 0), others.length);
+      return [...others.slice(0, at), item, ...others.slice(at)];
+    });
+  }
+
+  /** Anda uma posição dentro da mesma lista: -1 para antes, 1 para depois. */
+  nudgeItem(itemId: string, step: -1 | 1): void {
+    const listId = this.listOf(itemId);
+    if (listId) {
+      const items = this.itemsIn(listId);
+      this.moveItem(itemId, listId, items.findIndex((item) => item.id === itemId) + step);
+    }
+  }
+
+  removeItem(itemId: string): void {
+    this.mapLists((items) => items.filter((item) => item.id !== itemId));
+  }
+
+  setImage(itemId: string, path: string | null): void {
+    if (path) {
+      this.seenPaths.add(path);
+    }
+    this.mapLists((items) =>
+      items.map((item) => (item.id === itemId ? { ...item, image_path: path } : item)),
+    );
+  }
+
+  addTier(): void {
+    if (this.canAddTier()) {
+      const color = TIER_COLOR_KEYS[this.tiers().length % TIER_COLOR_KEYS.length];
+      this.state.update((state) => ({
+        ...state,
+        tiers: [...state.tiers, this.newTier('', color)],
+      }));
+    }
+  }
+
+  /** Os itens da categoria não somem: voltam para os que faltam classificar. */
+  removeTier(tierId: string): void {
+    if (this.canRemoveTier()) {
+      this.state.update(({ tiers, pool }) => ({
+        tiers: tiers.filter((tier) => tier.id !== tierId),
+        pool: [...pool, ...(tiers.find((tier) => tier.id === tierId)?.items ?? [])],
+      }));
+    }
+  }
+
+  editTier(tierId: string, changes: Partial<Pick<DraftTier, 'label' | 'color_key'>>): void {
+    this.state.update((state) => ({
+      ...state,
+      tiers: state.tiers.map((tier) => (tier.id === tierId ? { ...tier, ...changes } : tier)),
+    }));
+  }
+
+  moveTier(tierId: string, step: -1 | 1): void {
+    this.state.update((state) => {
+      const from = state.tiers.findIndex((tier) => tier.id === tierId);
+      const to = from + step;
+      if (from < 0 || to < 0 || to >= state.tiers.length) {
+        return state;
+      }
+      const tiers = [...state.tiers];
+      [tiers[from], tiers[to]] = [tiers[to], tiers[from]];
+      return { ...state, tiers };
+    });
+  }
+
+  findItem(itemId: string): DraftItem | undefined {
+    return [this.pool(), ...this.tiers().map((tier) => tier.items)]
+      .flat()
+      .find((item) => item.id === itemId);
+  }
+
+  listOf(itemId: string): string | undefined {
+    if (this.pool().some((item) => item.id === itemId)) {
+      return POOL;
+    }
+    return this.tiers().find((tier) => tier.items.some((item) => item.id === itemId))?.id;
+  }
+
+  /** Imagens enviadas que não estão em `kept` e podem ser apagadas. */
+  leftoverPaths(kept: { tiers: Tier[]; pool: TierItem[] }): string[] {
+    const used = new Set(
+      [kept.pool, ...kept.tiers.map((tier) => tier.items)].flat().map((item) => item.image_path),
+    );
+    return [...this.seenPaths].filter((path) => !used.has(path));
+  }
+
+  private itemsIn(listId: string): DraftItem[] {
+    return listId === POOL
+      ? this.pool()
+      : (this.tiers().find((tier) => tier.id === listId)?.items ?? []);
+  }
+
+  private mapLists(change: (items: DraftItem[], listId: string) => DraftItem[]): void {
+    this.state.update(({ tiers, pool }) => ({
+      tiers: tiers.map((tier) => ({ ...tier, items: change(tier.items, tier.id) })),
+      pool: change(pool, POOL),
+    }));
+  }
+
+  private newTier(label: string, color_key: TierColor): DraftTier {
+    return { id: crypto.randomUUID(), label, color_key, items: [] };
+  }
+}
