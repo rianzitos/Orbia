@@ -250,7 +250,7 @@ begin
     if p_action = 'remove' then
       update public.posts set removed_at = now() where id = p_target_id and removed_at is null;
     elsif p_action = 'restore' then
-      update public.posts set removed_at = null where id = p_target_id;
+      update public.posts set removed_at = null where id = p_target_id and removed_at is not null;
     end if;
   else
     select body into snapshot from public.comments where id = p_target_id;

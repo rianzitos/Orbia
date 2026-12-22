@@ -1,8 +1,10 @@
 import { type Page, expect, test } from '@playwright/test';
-import { signIn } from './pessoas';
+import { createCommunity, signUp } from './pessoas';
 
 async function startTierList(page: Page, title: string, items: string[]): Promise<void> {
-  await signIn(page, 'demo', '/publicar?em=padaria');
+  await signUp(page, 'Rui Teste');
+  const slug = await createCommunity(page);
+  await page.goto(`/publicar?em=${slug}`);
   await page.getByRole('button', { name: 'Tier list' }).click();
   await page.getByLabel('Título').fill(title);
   await page.getByLabel('Itens', { exact: true }).fill(items.join('\n'));

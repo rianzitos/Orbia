@@ -47,7 +47,7 @@ insert into posts (id, community_id, type, title, body)
 values ('a0000000-0000-0000-0000-000000000001', 'c0000000-0000-0000-0000-000000000001', 'text', 'Post da Bia', 'Corpo do post');
 reset role;
 
-select plan(23);
+select plan(24);
 
 select tests.login('caio');
 insert into comments (id, post_id, body) values
@@ -102,11 +102,19 @@ select is((select count(*) from posts)::int, 1, 'quem publicou ainda enxerga');
 update posts set title = 'Voltei' where id = 'a0000000-0000-0000-0000-000000000001';
 select is((select title from posts limit 1), 'Post da Bia', 'mas não edita');
 
+select tests.login('ana');
+select moderate_content('post', 'a0000000-0000-0000-0000-000000000001', 'restore');
+select moderate_content('post', 'a0000000-0000-0000-0000-000000000001', 'restore');
+select is(
+  (select count(*) from moderation_actions where action = 'restore' and target_type = 'post')::int,
+  1, 'restaurar duas vezes registra uma só'
+);
+
 -- Papéis -----------------------------------------------------------------------------------------
 select tests.login('ana');
 select lives_ok($$ select set_member_role('c0000000-0000-0000-0000-000000000001', tests.id('bia'), 'moderator') $$, 'responsável promove');
 select tests.login('bia');
-select is((select count(*) from moderation_actions)::int, 5, 'moderadora passa a ver o registro');
+select is((select count(*) from moderation_actions)::int, 6, 'moderadora passa a ver o registro');
 select throws_ok($$ select set_member_role('c0000000-0000-0000-0000-000000000001', tests.id('ana'), 'member') $$,
   'PT403', null, 'moderadora não rebaixa a responsável');
 

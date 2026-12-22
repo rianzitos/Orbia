@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { createCommunity, signIn, signUp } from './pessoas';
+import { createCommunity, signUp } from './pessoas';
 
 // O critério de pronto da especificação: uma pessoa cria a conta, entra numa comunidade,
 // publica texto, imagem e tier list, comenta e vota.
@@ -46,7 +46,9 @@ test('da conta nova à primeira conversa', async ({ page }) => {
 });
 
 test('publica uma imagem', async ({ page }) => {
-  await signIn(page, 'demo', '/publicar?em=padaria');
+  await signUp(page, 'Ana Teste');
+  const slug = await createCommunity(page);
+  await page.goto(`/publicar?em=${slug}`);
   await page.getByRole('button', { name: 'Imagem' }).click();
   await page.getByLabel('Título').fill('Foto do balcão');
   await page
@@ -65,7 +67,7 @@ test('publica uma imagem', async ({ page }) => {
   await page.getByRole('button', { name: 'Mais ações' }).first().click();
   await page.getByRole('menuitem', { name: 'Excluir' }).click();
   await page.getByRole('button', { name: 'Excluir publicação' }).click();
-  await expect(page).toHaveURL('/c/padaria');
+  await expect(page).toHaveURL(`/c/${slug}`);
 });
 
 test('visitante lê tudo e é levado a entrar quando tenta participar', async ({ page }) => {
