@@ -1,0 +1,90 @@
+:host {
+  --radius: 26rem;
+  --visible: 11rem;
+  --center-x: 50%;
+  --center-y: calc(var(--visible) - var(--radius));
+  --from: 105deg;
+  --to: 90deg;
+
+  display: block;
+  position: relative;
+  overflow: clip;
+  min-height: calc(100dvh - 4rem);
+  padding: calc(var(--visible) + 3rem) 1.25rem 4rem;
+}
+
+.disc {
+  position: absolute;
+  left: var(--center-x);
+  top: var(--center-y);
+  width: calc(var(--radius) * 2);
+  height: calc(var(--radius) * 2);
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: var(--violet);
+  /* O disco do feed cresce até virar este, em vez de um sumir e outro aparecer. */
+  view-transition-name: dial;
+}
+
+.dot {
+  --angle: calc(var(--from) + (var(--to) - var(--from)) * var(--progress));
+  position: absolute;
+  left: var(--center-x);
+  top: var(--center-y);
+  width: 1.5rem;
+  height: 1.5rem;
+  margin: -0.75rem;
+  border-radius: 50%;
+  background: var(--signal);
+  box-shadow: 0 0 0 0.5rem var(--page);
+  transform: rotate(var(--angle)) translateX(var(--radius));
+  transition: --angle 700ms var(--ease-orbit);
+}
+
+h1 {
+  position: absolute;
+  inset: 0 0 auto;
+  display: grid;
+  place-items: center;
+  height: calc(var(--visible) - 1.5rem);
+  padding: 0 2rem;
+  color: #fff;
+  font-size: var(--text-2xl);
+  line-height: 1.05;
+  text-align: center;
+}
+
+.form {
+  max-width: 24rem;
+  margin-inline: auto;
+}
+
+@media (min-width: 60rem) {
+  :host {
+    --radius: clamp(20rem, 58vh, 36rem);
+    --visible: calc(var(--radius) * 1.18);
+    --center-x: calc(var(--visible) - var(--radius));
+    --center-y: 50%;
+    --from: -38deg;
+    --to: 0deg;
+
+    display: flex;
+    align-items: center;
+    min-height: calc(100dvh - 4.5rem);
+    padding: 3rem 2rem 3rem calc(var(--visible) + 7rem);
+  }
+  h1 {
+    inset: 0 auto 0 0;
+    width: calc(var(--visible) - 4rem);
+    height: auto;
+    place-items: center start;
+    padding: 0 0 0 clamp(2.5rem, 6vw, 6rem);
+    font-size: clamp(2.75rem, 4.6vw, 4.5rem);
+    letter-spacing: -0.045em;
+    text-align: left;
+  }
+  .form {
+    width: 24rem;
+    margin: 0;
+  }
+}

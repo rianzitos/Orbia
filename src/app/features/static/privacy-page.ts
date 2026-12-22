@@ -1,0 +1,54 @@
+import { Component } from '@angular/core';
+
+@Component({
+  selector: 'app-privacy-page',
+  template: `
+    <article class="page-column prose">
+      <h1 class="!text-2xl !font-extrabold">O que guardamos sobre você</h1>
+      <p>
+        A ORBIA pede só o necessário para funcionar. Não há anúncios nem rastreadores de terceiros.
+      </p>
+
+      <h2>O que só você vê</h2>
+      <ul>
+        <li>Seu e-mail, usado para entrar e recuperar a senha.</li>
+        <li>Seus votos. As outras pessoas veem apenas o total.</li>
+        <li>
+          A senha, que nem nós vemos: o que fica guardado é um código que não dá para reverter.
+        </li>
+      </ul>
+
+      <h2>O que todo mundo vê</h2>
+      <ul>
+        <li>Nome, nome de usuário, foto e o texto sobre você.</li>
+        <li>O que você publica e comenta, e as comunidades de que participa.</li>
+      </ul>
+
+      <h2>O que a moderação vê</h2>
+      <p>
+        Quando alguém denuncia um conteúdo, a moderação da comunidade vê o motivo e o conteúdo, não
+        quem denunciou. Se remove algo, uma cópia do texto fica no registro para a decisão poder ser
+        revista.
+      </p>
+
+      <h2>Imagens</h2>
+      <p>
+        As imagens são refeitas no seu navegador antes do envio. Isso apaga os dados escondidos da
+        foto, como o lugar onde ela foi tirada.
+      </p>
+
+      <h2>No seu navegador</h2>
+      <p>
+        Guardamos a sua sessão, para você não precisar entrar toda vez, e o tema claro ou escuro que
+        você escolheu.
+      </p>
+
+      <h2>Apagar</h2>
+      <p>
+        Você pode excluir suas publicações e comentários quando quiser. Para apagar a conta inteira,
+        fale com quem mantém este site: tudo o que é seu é apagado junto.
+      </p>
+    </article>
+  `,
+})
+export class PrivacyPage {}
