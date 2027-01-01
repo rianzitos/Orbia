@@ -60,6 +60,12 @@ for (const theme of ['light', 'dark'] as const) {
       await expectNoProblems(page, ['region']);
     });
 
+    test('versão da tier list de outra pessoa', async ({ page }) => {
+      await signIn(page, 'davi', '/publicar?de=20000000-0000-4000-8000-000000000010');
+      await expect(page.getByRole('heading', { name: 'Fazer a minha versão' })).toBeVisible();
+      await expectNoProblems(page);
+    });
+
     test('conta e moderação', async ({ page }) => {
       await signIn(page, 'demo', '/conta');
       await expectNoProblems(page);

@@ -36,8 +36,14 @@ export interface Tier {
   items: TierItem[];
 }
 
+/** De qual tier list uma versão nasceu. */
+export interface Origin {
+  id: string;
+  author_name: string;
+}
+
 // O Postgres não informa quais colunas de uma VIEW podem ser nulas, então o gerador
-// marca todas como "| null". Este tipo percorre as chaves (K) e devolve a verdade:
+// marca na dúvida como "| null". Este tipo percorre as chaves (K) e devolve a verdade:
 // só as listadas em Nullable continuam aceitando nulo.
 type KnownNulls<T, Nullable extends keyof T> = {
   [K in keyof T]: K extends Nullable ? T[K] : NonNullable<T[K]>;
@@ -55,8 +61,8 @@ export type FeedPost = Omit<
     | 'removed_at'
     | 'author_avatar_path'
   >,
-  'search' | 'body' | 'tiers'
-> & { tiers: Tier[] | null };
+  'search' | 'body' | 'tiers' | 'origin'
+> & { tiers: Tier[] | null; origin: Origin | null };
 
 /** A página da publicação pede também o texto completo e os itens sem categoria. */
 export type PostDetail = FeedPost & { body: string; pool: TierItem[] };

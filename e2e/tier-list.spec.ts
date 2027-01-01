@@ -1,26 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { type Page, expect, test } from '@playwright/test';
-import { createCommunity, signUp } from './pessoas';
-
-const PICTURE = readFileSync(
-  'supabase/seed-images/10000000-0000-4000-8000-000000000008/travessia.webp',
-);
-const picture = (name: string) => ({ name, mimeType: 'image/webp', buffer: PICTURE });
-
-async function startTierList(page: Page, title: string, items: string[]): Promise<void> {
-  await signUp(page, 'Rui Teste');
-  const slug = await createCommunity(page);
-  await page.goto(`/publicar?em=${slug}`);
-  await page.getByRole('button', { name: 'Tier list' }).click();
-  await page.getByLabel('Título').fill(title);
-  await page.getByLabel('Itens', { exact: true }).fill(items.join('\n'));
-  await page.getByRole('button', { name: 'Adicionar', exact: true }).click();
-}
-
-async function moveByMenu(page: Page, item: string, tier: string): Promise<void> {
-  await page.getByRole('button', { name: item, exact: true }).click();
-  await page.getByRole('menuitem', { name: `Mover para ${tier}`, exact: true }).click();
-}
+import { PICTURE, moveByMenu, picture, startTierList } from './listas';
 
 test('monta pelo menu de cada item, publica e edita', async ({ page }) => {
   await startTierList(page, 'Pães do teste', ['Francês', 'Broa', 'Sonho']);
@@ -150,4 +130,22 @@ test('uma imagem solta numa categoria já entra nela', async ({ page }) => {
 
   await expect(target.getByRole('img', { name: 'Mina 7' })).toBeVisible();
   await expect(page.getByText('1 arquivo ficou de fora')).toBeVisible();
+});
+
+test('excluir leva junto a imagem do item que ficou sem categoria', async ({ page, request }) => {
+  await startTierList(page, 'Vai sumir', ['Classificado']);
+  await page.getByLabel('Imagens para virar itens').setInputFiles([picture('sobrou.webp')]);
+  await moveByMenu(page, 'Classificado', 'S');
+  await expect(page.getByText('Enviando')).toBeHidden();
+  await page.getByRole('main').getByRole('button', { name: 'Publicar' }).click();
+  await expect(page.getByRole('heading', { name: 'Vai sumir' })).toBeVisible();
+  await page.getByRole('button', { name: 'Faixas' }).click();
+  const address = (await page.getByRole('img', { name: 'Sobrou' }).getAttribute('src'))!;
+  expect((await request.get(address)).ok()).toBe(true);
+
+  await page.getByRole('button', { name: 'Mais ações' }).first().click();
+  await page.getByRole('menuitem', { name: 'Excluir' }).click();
+  await page.getByRole('button', { name: 'Excluir publicação' }).click();
+  await expect(page.getByText('Publicação excluída.')).toBeVisible();
+  await expect.poll(async () => (await request.get(address)).ok()).toBe(false);
 });

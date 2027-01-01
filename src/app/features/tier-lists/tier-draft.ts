@@ -66,7 +66,8 @@ export class TierDraft {
     return null;
   });
 
-  // Toda imagem que já passou pelo rascunho. No fim, as que sobraram são apagadas.
+  // Toda imagem da pessoa que já passou pelo rascunho. No fim, as que sobraram são apagadas.
+  // As que vieram da lista de outra pessoa ficam de fora até terem uma cópia. Ver adopt().
   private readonly seenPaths = new Set<string>();
   // Cada prévia segura o arquivo na memória até alguém liberar. Ver close().
   private readonly previews = new Set<string>();
@@ -96,6 +97,37 @@ export class TierDraft {
       pool: pool.map(withId),
     });
     this.pristine = this.state();
+  }
+
+  /**
+   * Começa uma versão da tier list de outra pessoa: as mesmas categorias, vazias, e todos os
+   * itens por classificar. Em ordem alfabética, para a opinião de lá não influenciar a daqui.
+   */
+  startFrom(tiers: Tier[], pool: TierItem[]): void {
+    const items = [...tiers.flatMap((tier) => tier.items), ...pool];
+    this.state.set({
+      tiers: tiers.map(({ label, color_key }) => this.newTier(label, color_key)),
+      pool: items
+        .map((item) => ({ ...item, id: crypto.randomUUID() }))
+        .sort((a, b) => a.label.localeCompare(b.label, 'pt-BR', { numeric: true })),
+    });
+    this.pristine = this.state();
+  }
+
+  /** Imagens que ainda são de outra pessoa. Precisam de uma cópia antes de publicar. */
+  borrowedPaths(): string[] {
+    const paths = this.allItems().flatMap((item) => item.image_path ?? []);
+    return [...new Set(paths)].filter((path) => !this.seenPaths.has(path));
+  }
+
+  /** Troca a imagem emprestada pela cópia. Sem cópia (a original sumiu), fica só o nome. */
+  adopt(borrowed: string, copy: string | null): void {
+    if (copy) {
+      this.seenPaths.add(copy);
+    }
+    this.mapLists((items) =>
+      items.map((item) => (item.image_path === borrowed ? { ...item, image_path: copy } : item)),
+    );
   }
 
   /** O rascunho no formato que o banco entende, sem os ids que só a tela usa. */

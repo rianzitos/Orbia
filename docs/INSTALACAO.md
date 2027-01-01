@@ -91,7 +91,7 @@ O segundo comando mostra seus projetos. Escolha o que acabou de criar.
 npx supabase db push --remote --dry-run
 ```
 
-Devem aparecer cinco arquivos. Agora aplique, junto com os dados de exemplo:
+Devem aparecer seis arquivos. Agora aplique, junto com os dados de exemplo:
 
 ```bash
 npx supabase db push --remote --include-seed
@@ -153,6 +153,7 @@ A URL já vem preenchida. Copie a **Publishable key** da lista para `SUPABASE_PU
 | Comando | O que faz |
 | --- | --- |
 | `npm run db:stop` | Desliga. Os dados ficam |
+| `npx supabase migration up` | Aplica o que mudou no banco depois de um `git pull`, sem apagar nada |
 | `npm run db:reset` | Apaga tudo e recria do zero, com os dados de exemplo |
 | `npm run db:types` | Atualiza os tipos do TypeScript depois de mudar o banco |
 

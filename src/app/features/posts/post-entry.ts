@@ -38,6 +38,14 @@ import { VoteRing } from './vote-ring';
               post().author_name
             }}</a>, <app-time-ago [date]="post().created_at" />
           </span>
+          @if (post().origin; as origin) {
+            <span>
+              Versão da
+              <a class="hover:underline" [routerLink]="['/p', origin.id]"
+                >tier list de {{ origin.author_name }}</a
+              >
+            </span>
+          }
         </p>
 
         <h2 [id]="'t-' + post().id">

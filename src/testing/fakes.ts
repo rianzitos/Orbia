@@ -30,6 +30,7 @@ export function fakePost(changes: Partial<FeedPost> = {}): FeedPost {
     my_vote: 0,
     in_my_orbit: false,
     tiers: null,
+    origin: null,
     ...changes,
   };
 }

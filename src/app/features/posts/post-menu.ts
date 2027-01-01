@@ -17,6 +17,7 @@ import { Toasts } from '../../shared/toasts';
 import { Communities } from '../communities/communities';
 import { ContentDialogs } from '../moderation/content-dialogs';
 import { Posts } from './posts';
+import { SharePost } from './share-post';
 
 /** Ações de uma publicação. As opções mudam conforme quem olha. */
 @Component({
@@ -45,7 +46,12 @@ import { Posts } from './posts';
 
     <ng-template #menu>
       <div class="menu" cdkMenu>
-        <button type="button" cdkMenuItem class="menu-item" (cdkMenuItemTriggered)="copyLink()">
+        <button
+          type="button"
+          cdkMenuItem
+          class="menu-item"
+          (cdkMenuItemTriggered)="sharing.copyLink(post())"
+        >
           <svg lucideLink aria-hidden="true"></svg> Copiar link
         </button>
         @if (isMine()) {
@@ -80,6 +86,7 @@ export class PostMenu {
   private readonly confirm = inject(Confirm);
   private readonly dialogs = inject(ContentDialogs);
   private readonly toasts = inject(Toasts);
+  protected readonly sharing = inject(SharePost);
 
   readonly post = input.required<FeedPost>();
   readonly removed = output<void>();
@@ -88,15 +95,6 @@ export class PostMenu {
   protected readonly canModerate = computed(() =>
     this.communities.canModerate(this.post().community_id),
   );
-
-  protected async copyLink(): Promise<void> {
-    try {
-      await navigator.clipboard.writeText(`${location.origin}/p/${this.post().id}`);
-      this.toasts.ok('Link copiado.');
-    } catch {
-      this.toasts.error(new Error('clipboard'));
-    }
-  }
 
   protected async remove(): Promise<void> {
     const agreed = await this.confirm.ask({
@@ -109,15 +107,10 @@ export class PostMenu {
     }
     const post = this.post();
     try {
+      // Antes de excluir: depois, os itens já não existem para dizer quais eram as imagens.
+      const pictures = await this.posts.imagePaths(post);
       await this.posts.remove(post.id);
-      const pictures = [
-        post.image_path,
-        ...(post.tiers ?? []).flatMap((t) => t.items.map((i) => i.image_path)),
-      ];
-      void this.images.discard(
-        'post-images',
-        pictures.filter((path) => path !== null),
-      );
+      void this.images.discard('post-images', pictures);
       this.toasts.ok('Publicação excluída.');
       this.removed.emit();
     } catch (error) {

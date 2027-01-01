@@ -15,7 +15,7 @@ A ORBIA é uma plataforma open source de comunidades. Dá para criar e participa
 
 **A navegação é um disco.** As comunidades ficam presas ao aro e ele gira até a que você escolhe: com clique, arraste, roda do mouse ou setas do teclado. No celular, o disco desce do topo da tela.
 
-**Tier list vira órbita.** Em vez da tabela de sempre, a melhor categoria fica perto do centro e a pior, longe. Quem prefere a tabela troca para "Faixas" com um clique. Os itens podem ser só imagens, e dá para baixar a lista pronta para mandar no grupo.
+**Tier list vira órbita.** Em vez da tabela de sempre, a melhor categoria fica perto do centro e a pior, longe. Quem prefere a tabela troca para "Faixas" com um clique. Os itens podem ser só imagens, e dá para baixar a lista pronta para mandar no grupo. Discordou de alguém? "Fazer a minha versão" leva os mesmos itens para você classificar do seu jeito.
 
 ![Tier list no tema escuro, com os itens distribuídos em quatro órbitas](docs/imagens/tier-list.webp)
 

@@ -53,13 +53,13 @@ export function plainText(markdown: string): string {
 }
 
 /** "Café Coado!" vira "cafe-coado". */
-export function slugify(text: string): string {
+export function slugify(text: string, length = 32): string {
   return text
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '')
-    .slice(0, 32)
+    .slice(0, length)
     .replace(/-+$/, '');
 }

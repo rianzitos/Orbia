@@ -24,6 +24,20 @@
   color: var(--page);
 }
 
+/* A original está numa comunidade de que a pessoa ainda não participa. */
+.invite {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  margin-top: 0.75rem;
+  font-size: var(--text-sm);
+}
+.invite p {
+  color: var(--soft);
+}
+
 .title {
   font-family: var(--font-display);
   font-weight: 700;
