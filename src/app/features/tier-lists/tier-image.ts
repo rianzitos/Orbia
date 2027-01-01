@@ -1,4 +1,5 @@
 import type { Tier, TierItem } from '../../core/models';
+import { slugify } from '../../shared/format';
 import { TIER_COLORS } from './tier-colors';
 
 // Desenha a tier list num <canvas>, no formato de faixas, para virar um arquivo. O canvas não
@@ -190,14 +191,7 @@ export function flow(boxes: Box[], width: number, gap: number) {
 
 /** "Pães do bairro!" vira "paes-do-bairro.png". */
 export function imageFileName(title: string): string {
-  const slug = title
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .replace(/[^a-z\d]+/g, '-')
-    .replace(/^-|-$/g, '')
-    .slice(0, 60);
-  return `${slug || 'tier-list'}.png`;
+  return `${slugify(title, 60) || 'tier-list'}.png`;
 }
 
 function names(data: TierImageData): string[] {
