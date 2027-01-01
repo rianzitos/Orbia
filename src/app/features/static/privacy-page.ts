@@ -37,6 +37,10 @@ import { Component } from '@angular/core';
         As imagens são refeitas no seu navegador antes do envio. Isso apaga os dados escondidos da
         foto, como o lugar onde ela foi tirada.
       </p>
+      <p>
+        Quem faz a própria versão da sua tier list leva uma cópia das imagens dela. Se você excluir
+        a sua, a versão da outra pessoa continua no ar, sem o link para você.
+      </p>
 
       <h2>No seu navegador</h2>
       <p>

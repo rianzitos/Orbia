@@ -123,4 +123,43 @@ describe('TierDraft', () => {
     draft.renameItem(id, '   ');
     expect(draft.findItem(id)?.label).toBe('Pudim de leite');
   });
+
+  it('começa uma versão com as mesmas categorias e nada classificado', () => {
+    draft.startFrom(
+      [
+        { label: 'Top', color_key: 'iris', items: [{ label: 'Mina 10', image_path: 'x/a.webp' }] },
+        { label: 'Ok', color_key: 'steel', items: [{ label: 'Água', image_path: null }] },
+      ],
+      [{ label: 'Mina 9', image_path: null }],
+    );
+    expect(draft.tiers().map((tier) => [tier.label, tier.color_key, tier.items.length])).toEqual([
+      ['Top', 'iris', 0],
+      ['Ok', 'steel', 0],
+    ]);
+    expect(labels(POOL)).toEqual(['Água', 'Mina 9', 'Mina 10']);
+    expect(draft.isTouched()).toBe(false);
+  });
+
+  it('troca a imagem emprestada pela cópia e nunca apaga a da outra pessoa', () => {
+    const item = (label: string, image_path: string) => ({ label, image_path });
+    draft.startFrom(
+      [
+        {
+          label: 'S',
+          color_key: 'signal',
+          items: [item('Um', 'x/a.webp'), item('Dois', 'x/a.webp')],
+        },
+      ],
+      [item('Sumida', 'x/b.webp')],
+    );
+    expect(draft.borrowedPaths()).toEqual(['x/b.webp', 'x/a.webp'].sort());
+
+    draft.adopt('x/a.webp', 'eu/a.webp');
+    draft.adopt('x/b.webp', null);
+    expect(draft.borrowedPaths()).toEqual([]);
+    expect(draft.pool().map((entry) => entry.image_path)).toEqual(['eu/a.webp', null, 'eu/a.webp']);
+
+    // Desistiu depois de copiar: só a cópia sobra para ser apagada.
+    expect(draft.leftoverPaths({ tiers: [], pool: [] })).toEqual(['eu/a.webp']);
+  });
 });

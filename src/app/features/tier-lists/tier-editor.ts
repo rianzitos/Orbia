@@ -22,6 +22,7 @@ import {
 import { AppError } from '../../core/errors';
 import { ACCEPTED_IMAGES, Images, imageProblem } from '../../core/images';
 import { plural } from '../../shared/format';
+import { inParallel } from '../../shared/in-parallel';
 import { Toasts } from '../../shared/toasts';
 import { nameFromFile, nextImageName } from './image-names';
 import { RenameItem } from './rename-dialog';
@@ -399,18 +400,14 @@ export class TierEditor {
       void this.announcer.announce(plural(ids.length, 'imagem adicionada', 'imagens adicionadas'));
     }
 
-    // Uma fila só, atendida por três: a próxima começa quando qualquer uma termina.
-    const queue = ids.map((id, index) => ({ id, file: usable[index] }));
     const problems: unknown[] = [];
-    const attend = async () => {
-      for (let next = queue.shift(); next; next = queue.shift()) {
-        const problem = await this.upload(next.id, next.file);
-        if (problem) {
-          problems.push(problem);
-        }
+    const queue = ids.map((id, index) => ({ id, file: usable[index] }));
+    await inParallel(queue, UPLOADS_AT_ONCE, async ({ id, file }) => {
+      const problem = await this.upload(id, file);
+      if (problem) {
+        problems.push(problem);
       }
-    };
-    await Promise.all(Array.from({ length: UPLOADS_AT_ONCE }, attend));
+    });
 
     // Sem internet, todas falham juntas. Um aviso basta.
     if (problems.length === 1) {

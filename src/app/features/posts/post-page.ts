@@ -1,5 +1,6 @@
 import { Component, DestroyRef, computed, effect, inject, input, resource } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
+import { LucideCopyPlus, LucideShare2 } from '@lucide/angular';
 import { toAppError } from '../../core/errors';
 import { Images } from '../../core/images';
 import { PageTitle } from '../../core/page-title';
@@ -15,6 +16,7 @@ import { TierListView } from '../tier-lists/tier-list-view';
 import { CommentSection } from './comment-section';
 import { PostMenu } from './post-menu';
 import { Posts } from './posts';
+import { SharePost } from './share-post';
 import { VoteRing } from './vote-ring';
 
 @Component({
@@ -30,6 +32,8 @@ import { VoteRing } from './vote-ring';
     CommentSection,
     Loader,
     Notice,
+    LucideCopyPlus,
+    LucideShare2,
   ],
   template: `
     @if (post.error()) {
@@ -73,6 +77,14 @@ import { VoteRing } from './vote-ring';
         </p>
 
         <h1 class="mt-3 text-2xl [overflow-wrap:anywhere] sm:text-3xl">{{ data.title }}</h1>
+        @if (data.origin; as origin) {
+          <p class="mt-2 text-sm text-soft">
+            Versão da
+            <a class="link" [routerLink]="['/p', origin.id]"
+              >tier list de {{ origin.author_name }}</a
+            >
+          </p>
+        }
 
         @if (data.image_path; as path) {
           <a
@@ -102,11 +114,21 @@ import { VoteRing } from './vote-ring';
             [heading]="data.title"
             [byline]="'Por ' + data.author_name + ', em ' + data.community_name"
           />
+          @if (!data.removed_at && data.author_id !== session.userId()) {
+            <a class="btn btn-line mt-5" routerLink="/publicar" [queryParams]="{ de: data.id }">
+              <svg lucideCopyPlus aria-hidden="true"></svg> Fazer a minha versão
+            </a>
+          }
         }
 
         <div class="mt-6 -ml-3 flex items-center justify-between">
           <app-vote-ring [post]="data" />
-          <app-post-menu [post]="data" (removed)="leave(data.community_slug)" />
+          <div class="flex items-center">
+            <button type="button" class="btn btn-bare" (click)="sharing.share(data)">
+              <svg lucideShare2 aria-hidden="true"></svg> Compartilhar
+            </button>
+            <app-post-menu [post]="data" (removed)="leave(data.community_slug)" />
+          </div>
         </div>
       </article>
 
@@ -125,7 +147,8 @@ import { VoteRing } from './vote-ring';
 export class PostPage {
   private readonly posts = inject(Posts);
   private readonly communities = inject(Communities);
-  private readonly session = inject(Session);
+  protected readonly session = inject(Session);
+  protected readonly sharing = inject(SharePost);
   private readonly context = inject(OrbitContext);
   private readonly title = inject(PageTitle);
   private readonly router = inject(Router);

@@ -54,7 +54,7 @@ export class Images {
   }
 
   async send({ full, small }: PreparedImage): Promise<StoredImage> {
-    const path = this.newPath(full.blob.type);
+    const path = this.newPath(extensionOf(full.blob.type));
     await this.put('post-images', path, full.blob);
     await this.put('post-images', smallPath(path), small.blob);
     return { path, width: full.width, height: full.height };
@@ -64,9 +64,31 @@ export class Images {
     const source = await decode(file);
     const image = await render(source, AVATAR_SIDE, 'square');
     source.close();
-    const path = this.newPath(image.blob.type);
+    const path = this.newPath(extensionOf(image.blob.type));
     await this.put('avatars', path, image.blob);
     return path;
+  }
+
+  /**
+   * Copia a imagem de uma tier list para a própria pasta. O servidor faz tudo por dentro, sem
+   * baixar nada. Devolve null se a original não existe mais ou saiu do ar.
+   */
+  async copy(path: string): Promise<string | null> {
+    const own = this.newPath(path.slice(path.lastIndexOf('.') + 1));
+    const bucket = this.db.storage.from('post-images');
+    const results = await Promise.all([
+      bucket.copy(path, own),
+      bucket.copy(smallPath(path), smallPath(own)),
+    ]);
+    const error = results.find((result) => result.error)?.error;
+    if (!error) {
+      return own;
+    }
+    await this.discard('post-images', [own]); // uma das duas pode ter sido copiada
+    if ('statusCode' in error && error.statusCode === '404') {
+      return null;
+    }
+    throw storageError(error, 'Não deu para copiar as imagens. Tente de novo.');
   }
 
   url(bucket: Bucket, path: string): string {
@@ -90,8 +112,7 @@ export class Images {
     }
   }
 
-  private newPath(type: string): string {
-    const extension = type.replace('image/', '').replace('jpeg', 'jpg');
+  private newPath(extension: string): string {
     return `${this.session.userId()}/${crypto.randomUUID()}.${extension}`;
   }
 
@@ -100,11 +121,20 @@ export class Images {
       .from(bucket)
       .upload(path, blob, { contentType: blob.type, cacheControl: '31536000' });
     if (error) {
-      throw /failed to fetch|network/i.test(error.message)
-        ? toAppError(error)
-        : new AppError('O envio da imagem falhou. Tente de novo.', 'unknown', { cause: error });
+      throw storageError(error, 'O envio da imagem falhou. Tente de novo.');
     }
   }
+}
+
+/** O Storage responde em inglês. Só a falta de internet tem um aviso próprio. */
+function storageError(error: Error, message: string): AppError {
+  return /failed to fetch|network/i.test(error.message)
+    ? toAppError(error)
+    : new AppError(message, 'unknown', { cause: error });
+}
+
+function extensionOf(type: string): string {
+  return type.replace('image/', '').replace('jpeg', 'jpg');
 }
 
 /** "a/b.webp" vira "a/b-sm.webp". */

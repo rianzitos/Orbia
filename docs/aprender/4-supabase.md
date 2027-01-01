@@ -17,8 +17,9 @@ Uma migration é um arquivo SQL que leva o banco de um estado ao seguinte. O his
 | `0300_policies` | Quem pode o quê? |
 | `0400_api` | Que consultas e ações o site usa? |
 | `0500_storage` | Quem pode enviar e apagar arquivos? |
+| `20270101000100_tier_list_versions` | De onde veio uma versão, e quem pode copiar as imagens? |
 
-Depois de aplicada, uma migration não se edita. Mudou de ideia? Migration nova.
+Depois de aplicada, uma migration não se edita. Mudou de ideia? Migration nova. A última da lista é um exemplo: ela acrescenta uma coluna, refaz a view do feed e troca uma função, sem tocar nos arquivos de cima.
 
 ## Tabelas que se defendem
 

@@ -220,6 +220,7 @@ export type Database = {
           image_height: number | null;
           image_path: string | null;
           image_width: number | null;
+          origin_id: string | null;
           removed_at: string | null;
           score: number | null;
           search: unknown;
@@ -242,6 +243,7 @@ export type Database = {
           image_height?: number | null;
           image_path?: string | null;
           image_width?: number | null;
+          origin_id?: string | null;
           removed_at?: string | null;
           score?: never;
           search?: never;
@@ -263,6 +265,7 @@ export type Database = {
           image_height?: number | null;
           image_path?: string | null;
           image_width?: number | null;
+          origin_id?: string | null;
           removed_at?: string | null;
           score?: never;
           search?: never;
@@ -284,6 +287,20 @@ export type Database = {
             columns: ['community_id'];
             isOneToOne: false;
             referencedRelation: 'communities';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'posts_origin_id_fkey';
+            columns: ['origin_id'];
+            isOneToOne: false;
+            referencedRelation: 'feed_posts';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'posts_origin_id_fkey';
+            columns: ['origin_id'];
+            isOneToOne: false;
+            referencedRelation: 'posts';
             referencedColumns: ['id'];
           },
         ];
@@ -510,33 +527,34 @@ export type Database = {
       feed_posts: {
         Row: {
           author_avatar_path: string | null;
-          author_id: string | null;
-          author_name: string | null;
-          author_username: string | null;
-          body: string | null;
-          comment_count: number | null;
-          community_id: string | null;
-          community_name: string | null;
-          community_slug: string | null;
-          created_at: string | null;
-          down_count: number | null;
+          author_id: string;
+          author_name: string;
+          author_username: string;
+          body: string;
+          comment_count: number;
+          community_id: string;
+          community_name: string;
+          community_slug: string;
+          created_at: string;
+          down_count: number;
           excerpt: string | null;
-          hot_rank: number | null;
-          id: string | null;
-          image_alt: string | null;
+          hot_rank: number;
+          id: string;
+          image_alt: string;
           image_height: number | null;
           image_path: string | null;
           image_width: number | null;
           in_my_orbit: boolean | null;
           is_truncated: boolean | null;
-          my_vote: number | null;
+          my_vote: number;
+          origin: Json | null;
           removed_at: string | null;
           score: number | null;
           search: unknown;
           tiers: Json | null;
-          title: string | null;
-          type: Database['public']['Enums']['post_type'] | null;
-          up_count: number | null;
+          title: string;
+          type: Database['public']['Enums']['post_type'];
+          up_count: number;
           updated_at: string | null;
         };
         ComputedFields: never;
@@ -597,6 +615,7 @@ export type Database = {
           p_body: string;
           p_community_id: string;
           p_id: string;
+          p_origin_id?: string;
           p_pool?: Json;
           p_tiers: Json;
           p_title: string;
@@ -627,33 +646,34 @@ export type Database = {
         Args: { p_limit?: number; p_offset?: number; p_query: string };
         Returns: {
           author_avatar_path: string | null;
-          author_id: string | null;
-          author_name: string | null;
-          author_username: string | null;
-          body: string | null;
-          comment_count: number | null;
-          community_id: string | null;
-          community_name: string | null;
-          community_slug: string | null;
-          created_at: string | null;
-          down_count: number | null;
+          author_id: string;
+          author_name: string;
+          author_username: string;
+          body: string;
+          comment_count: number;
+          community_id: string;
+          community_name: string;
+          community_slug: string;
+          created_at: string;
+          down_count: number;
           excerpt: string | null;
-          hot_rank: number | null;
-          id: string | null;
-          image_alt: string | null;
+          hot_rank: number;
+          id: string;
+          image_alt: string;
           image_height: number | null;
           image_path: string | null;
           image_width: number | null;
           in_my_orbit: boolean | null;
           is_truncated: boolean | null;
-          my_vote: number | null;
+          my_vote: number;
+          origin: Json | null;
           removed_at: string | null;
           score: number | null;
           search: unknown;
           tiers: Json | null;
-          title: string | null;
-          type: Database['public']['Enums']['post_type'] | null;
-          up_count: number | null;
+          title: string;
+          type: Database['public']['Enums']['post_type'];
+          up_count: number;
           updated_at: string | null;
         }[];
         SetofOptions: {
@@ -701,9 +721,7 @@ export type Tables<
     ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables'] &
         DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Views'])
     : never) = never,
-> = DefaultSchemaTableNameOrOptions extends {
-  schema: keyof DatabaseWithoutInternals;
-}
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
   ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables'] &
       DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Views'])[TableName] extends {
       Row: infer R;
@@ -726,9 +744,7 @@ export type TablesInsert<
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables']
     : never) = never,
-> = DefaultSchemaTableNameOrOptions extends {
-  schema: keyof DatabaseWithoutInternals;
-}
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
   ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables'][TableName] extends {
       Insert: infer I;
     }
@@ -750,9 +766,7 @@ export type TablesUpdate<
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables']
     : never) = never,
-> = DefaultSchemaTableNameOrOptions extends {
-  schema: keyof DatabaseWithoutInternals;
-}
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
   ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables'][TableName] extends {
       Update: infer U;
     }
@@ -774,9 +788,7 @@ export type Enums<
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions['schema']]['Enums']
     : never) = never,
-> = DefaultSchemaEnumNameOrOptions extends {
-  schema: keyof DatabaseWithoutInternals;
-}
+> = DefaultSchemaEnumNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
   ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions['schema']]['Enums'][EnumName]
   : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema['Enums']
     ? DefaultSchema['Enums'][DefaultSchemaEnumNameOrOptions]
@@ -790,9 +802,7 @@ export type CompositeTypes<
   }
     ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions['schema']]['CompositeTypes']
     : never) = never,
-> = PublicCompositeTypeNameOrOptions extends {
-  schema: keyof DatabaseWithoutInternals;
-}
+> = PublicCompositeTypeNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
   ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions['schema']]['CompositeTypes'][CompositeTypeName]
   : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema['CompositeTypes']
     ? DefaultSchema['CompositeTypes'][PublicCompositeTypeNameOrOptions]

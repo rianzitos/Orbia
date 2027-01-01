@@ -52,6 +52,12 @@ Por que as coisas são como são. Cada item diz o que foi escolhido, o motivo e 
 
 **A imagem do item é guardada menor.** Até 960 px, contra 1600 px da publicação. Uma tier list pode ter 60, e o espaço gratuito do servidor é de 1 GB.
 
+**A versão de uma tier list é independente da original.** Ela leva as categorias e os itens, mas começa sem nada classificado e em ordem alfabética, para a opinião de quem fez a primeira não pesar. As imagens são copiadas para a pasta de quem publica: custa mais espaço, mas excluir a original não deixa a versão cheia de buracos. A cópia é feita só na hora de publicar, dentro do servidor, para não gastar nada com quem desiste no meio.
+
+**A origem é citada enquanto a original está no ar.** Excluída ou removida pela moderação, o link some. Ninguém fica ligado para sempre a algo que decidiu apagar.
+
+**"Compartilhar" abre os aplicativos no celular e copia o link no computador.** É o que cada aparelho faz melhor.
+
 **A imagem baixada é desenhada à mão num `<canvas>`.** As bibliotecas que "fotografam" a página erram fonte e recorte de um navegador para outro. Como só existe um desenho a fazer, sai mais simples calcular as posições em `tier-image.ts`. Ela sai sempre em faixas e no escuro, igual para quem baixa no celular ou no computador.
 
 **Tudo que se arrasta também se faz por menu.** Funciona com teclado, leitor de tela e dedo.
