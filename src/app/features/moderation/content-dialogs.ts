@@ -71,6 +71,12 @@ export class ContentDialogs {
           </label>
         }
       </fieldset>
+      <p class="mt-3 text-sm text-soft">
+        Na dúvida, veja as
+        <a class="link" href="/regras" target="_blank"
+          >regras da ORBIA<span class="sr-only"> (abre em outra aba)</span></a
+        >.
+      </p>
 
       <div class="field mt-4">
         <label for="report-details">Quer explicar? (opcional)</label>

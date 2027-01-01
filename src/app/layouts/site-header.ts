@@ -5,6 +5,7 @@ import {
   LucideLogOut,
   LucideMoon,
   LucidePenLine,
+  LucideScrollText,
   LucideSearch,
   LucideSettings,
   LucideSun,
@@ -29,6 +30,7 @@ import { OrbitContext } from './orbit-context';
     LucideLogOut,
     LucideMoon,
     LucidePenLine,
+    LucideScrollText,
     LucideSearch,
     LucideSettings,
     LucideSun,
@@ -105,6 +107,9 @@ import { OrbitContext } from './orbit-context';
         }
         <a cdkMenuItem class="menu-item" routerLink="/conta">
           <svg lucideSettings aria-hidden="true"></svg> Editar perfil
+        </a>
+        <a cdkMenuItem class="menu-item" routerLink="/regras">
+          <svg lucideScrollText aria-hidden="true"></svg> Regras
         </a>
         <button type="button" cdkMenuItem class="menu-item" (cdkMenuItemTriggered)="leave()">
           <svg lucideLogOut aria-hidden="true"></svg> Sair

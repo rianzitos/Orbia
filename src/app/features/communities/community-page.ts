@@ -58,7 +58,14 @@ import { JoinButton } from './join-button';
           <details class="mt-5">
             <summary>Regras da comunidade</summary>
             <app-markdown-text class="mt-3 block text-sm" [text]="data.rules" />
+            <p class="mt-3 text-sm text-soft">
+              Valem também as <a class="link" routerLink="/regras">regras da ORBIA</a>.
+            </p>
           </details>
+        } @else {
+          <p class="mt-5 text-sm text-soft">
+            Aqui valem as <a class="link" routerLink="/regras">regras da ORBIA</a>.
+          </p>
         }
         <p class="sr-only">Criada em {{ created(data.created_at) }}</p>
       </header>

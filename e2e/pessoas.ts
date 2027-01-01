@@ -12,6 +12,7 @@ export async function signUp(page: Page, name: string): Promise<string> {
   await page.getByLabel('Nome de usuário').fill(username);
   await page.getByLabel('E-mail').fill(`${username}@teste.dev`);
   await page.getByLabel('Senha').fill('orbita123');
+  await page.getByRole('checkbox', { name: /regras da ORBIA/ }).check();
   await page.getByRole('button', { name: 'Criar conta' }).click();
   await expect(page.getByRole('button', { name: 'Sua conta' })).toBeVisible();
   return username;

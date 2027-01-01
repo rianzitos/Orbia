@@ -8,7 +8,7 @@ import { Session } from '../../core/session';
 import { Avatar } from '../../shared/avatar';
 import { Loader } from '../../shared/loader';
 import { Toasts } from '../../shared/toasts';
-import { fieldError, trimmedMin, usernamePattern } from '../../shared/validators';
+import { canSubmit, fieldError, trimmedMin, usernamePattern } from '../../shared/validators';
 import { Profiles } from './profiles';
 import { usernameFree } from './username-free';
 
@@ -181,14 +181,14 @@ export class AccountPage {
 
   protected async save(): Promise<void> {
     const profile = this.session.profile();
-    if (this.form.invalid || !profile) {
-      this.form.markAllAsTouched();
-      return;
-    }
-    const { display_name, username, bio } = this.form.getRawValue();
     this.busy.set(true);
     this.problem.set('');
     try {
+      if (!profile || !(await canSubmit(this.form))) {
+        this.form.markAllAsTouched();
+        return;
+      }
+      const { display_name, username, bio } = this.form.getRawValue();
       await this.profiles.update(profile.id, {
         display_name: display_name.trim(),
         username,

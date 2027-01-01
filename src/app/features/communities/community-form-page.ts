@@ -102,7 +102,13 @@ import { Communities } from './communities';
               formControlName="rules"
               placeholder="- Uma regra por linha"
             ></textarea>
-            <p class="field-hint">Aceita Markdown.</p>
+            <p class="field-hint">
+              Aceita Markdown. As
+              <a class="link" href="/regras" target="_blank"
+                >regras da ORBIA<span class="sr-only"> (abre em outra aba)</span></a
+              >
+              já valem, então escreva só o que é próprio daqui.
+            </p>
           </div>
 
           @if (problem()) {

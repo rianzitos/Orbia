@@ -264,6 +264,18 @@ RxJS trata coisas que acontecem ao longo do tempo, passando por uma sequência d
 3. `map`: traduz sim/não para o formato de validador.
 4. `catchError`: sem internet, não acusa a pessoa de nada. O banco confere depois.
 
+#### A armadilha do "pendente"
+
+📄 `canSubmit`, em `shared/validators.ts`
+
+Um formulário do Angular tem quatro estados, e não dois: válido, inválido, desligado e **pendente**. Enquanto o pedido ao banco não volta, ele fica pendente, mesmo que outro campo esteja errado. Então isto deixava criar a conta sem aceitar as regras, se a pessoa clicasse rápido:
+
+```ts
+if (this.form.invalid) return;   // pendente não é inválido: passa direto
+```
+
+A saída é esperar a resposta e só então perguntar se está **válido**. Quem achou o problema foi um teste de ponta a ponta, que preenche tudo mais rápido que uma pessoa.
+
 Quase todo o resto do projeto usa signals. RxJS ficou onde é melhor: esperar, cancelar, combinar eventos.
 
 ## Sem zone.js

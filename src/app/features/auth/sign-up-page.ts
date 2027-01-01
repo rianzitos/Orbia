@@ -5,9 +5,17 @@ import { toAppError } from '../../core/errors';
 import { safeReturnPath } from '../../core/guards';
 import { Session } from '../../core/session';
 import { formProgress } from '../../shared/form-progress';
-import { fieldError, strongPassword, trimmedMin, usernamePattern } from '../../shared/validators';
+import {
+  canSubmit,
+  fieldError,
+  mustAccept,
+  strongPassword,
+  trimmedMin,
+  usernamePattern,
+} from '../../shared/validators';
 import { Profiles } from '../profile/profiles';
 import { usernameFree } from '../profile/username-free';
+import { RULES_VERSION } from '../rules/rules';
 import { AuthFrame } from './auth-frame';
 
 @Component({
@@ -93,6 +101,27 @@ import { AuthFrame } from './auth-frame';
               </p>
             }
           </div>
+          <div class="field">
+            <div class="flex items-start gap-3">
+              <input
+                id="rules"
+                type="checkbox"
+                class="mt-0.5 size-5 flex-none accent-action"
+                formControlName="rules"
+                [attr.aria-describedby]="error(form.controls.rules) ? 'rules-error' : null"
+              />
+              <!-- O link abre em outra aba para não apagar o que já foi preenchido. -->
+              <label for="rules" class="text-sm">
+                Li e vou seguir as
+                <a class="link" href="/regras" target="_blank"
+                  >regras da ORBIA<span class="sr-only"> (abre em outra aba)</span></a
+                >
+              </label>
+            </div>
+            @if (error(form.controls.rules); as text) {
+              <p id="rules-error" class="field-error">{{ text }}</p>
+            }
+          </div>
           @if (problem()) {
             <p class="field-error" role="alert">{{ problem() }}</p>
           }
@@ -120,6 +149,7 @@ export class SignUpPage {
     username: ['', [Validators.required, usernamePattern], usernameFree(inject(Profiles))],
     email: ['', [Validators.required, Validators.email]],
     password: ['', [Validators.required, strongPassword]],
+    rules: [false, mustAccept],
   });
   protected readonly progress = formProgress(this.form);
   protected readonly busy = signal(false);
@@ -128,19 +158,20 @@ export class SignUpPage {
   protected readonly error = fieldError;
 
   protected async create(): Promise<void> {
-    if (this.form.invalid) {
-      this.form.markAllAsTouched();
-      return;
-    }
-    const { displayName, username, email, password } = this.form.getRawValue();
     this.busy.set(true);
     this.problem.set('');
     try {
+      if (!(await canSubmit(this.form))) {
+        this.form.markAllAsTouched();
+        return;
+      }
+      const { displayName, username, email, password } = this.form.getRawValue();
       const isInside = await this.session.signUp({
         email,
         password,
         username,
         displayName: displayName.trim(),
+        rulesVersion: RULES_VERSION,
       });
       if (isInside) {
         await this.router.navigateByUrl(safeReturnPath(this.voltar()));

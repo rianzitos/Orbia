@@ -13,6 +13,7 @@ const PUBLIC_PAGES = {
   perfil: '/u/tiago',
   cadastro: '/cadastro',
   privacidade: '/privacidade',
+  regras: '/regras',
 };
 
 async function expectNoProblems(page: Page, ignore: string[] = []): Promise<void> {
@@ -21,6 +22,7 @@ async function expectNoProblems(page: Page, ignore: string[] = []): Promise<void
   const { violations } = await new AxeBuilder({ page })
     // O axe trata o disco como um quadrado e acha que os nomes estão em cima do violeta.
     .exclude('app-dial .label')
+    .exclude('app-rules-dial .label')
     .disableRules(ignore)
     .analyze();
   const problems = violations.flatMap(({ id, nodes }) =>

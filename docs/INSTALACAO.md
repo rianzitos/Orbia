@@ -200,6 +200,7 @@ Em outra hospedagem: o comando de build é `npm run build`, a pasta é `dist/orb
 
 - **E-mails.** Para confirmação de conta e recuperação de senha chegarem a qualquer pessoa, configure um servidor de e-mail próprio (SMTP) em **Authentication** e religue o *Confirm email*. Vários serviços têm plano gratuito.
 - **Pausa.** No plano gratuito, o Supabase [pausa projetos](https://supabase.com/pricing) depois de uma semana sem uso. Abra o painel e reative antes de mandar o link para uma vaga.
+- **Regras.** Leia a página `/regras` e veja se concorda com tudo: é você que vai cobrar. O texto está em `src/app/features/rules/rules.ts`. Mudou o sentido de alguma? Atualize a data em `RULES_VERSION`.
 - **Privacidade.** Leia a página `/privacidade` e coloque nela um contato seu.
 
 ### Fechar as contas de exemplo

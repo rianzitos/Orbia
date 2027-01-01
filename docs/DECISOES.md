@@ -16,6 +16,10 @@ Por que as coisas são como são. Cada item diz o que foi escolhido, o motivo e 
 
 **A moderação não vê quem denunciou.** O banco não entrega essa coluna para ninguém, nem pela API. Protege quem denuncia e evita retaliação.
 
+**As regras do site valem por cima das da comunidade.** Cada comunidade escreve só o que é próprio dela. O texto mora no código (`features/rules/rules.ts`), e não no banco: mudar uma regra passa por revisão e fica no histórico do Git.
+
+**O aceite guarda a versão das regras.** A data do texto vai junto com a conta, para saber o que a pessoa leu. *Limite:* a exigência está no formulário, não no banco; quem cria a conta direto pela API passa sem aceitar.
+
 ## Arquitetura
 
 **Sem back-end próprio.** O Supabase gera a API, e as regras vivem no Postgres. Menos código para manter e a regra vale para qualquer cliente. *O que se perde:* a lógica em SQL exige saber SQL, e tarefas longas pediriam Edge Functions.
