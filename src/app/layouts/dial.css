@@ -110,6 +110,8 @@ a:hover .bead {
   font-weight: 600;
   color: var(--soft);
   opacity: 0;
+  /* Invisível, mas largo: sem isto, cobriria o símbolo vizinho e roubaria o toque dele. */
+  pointer-events: none;
 }
 
 .active .bead {
@@ -179,6 +181,7 @@ a:hover .bead {
     max-width: 9.5rem;
     text-align: left;
     opacity: 1;
+    pointer-events: inherit;
     white-space: normal;
     text-wrap: balance;
     display: -webkit-box;
