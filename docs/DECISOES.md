@@ -52,6 +52,8 @@ Por que as coisas são como são. Cada item diz o que foi escolhido, o motivo e 
 
 **A imagem do item é guardada menor.** Até 960 px, contra 1600 px da publicação. Uma tier list pode ter 60, e o espaço gratuito do servidor é de 1 GB.
 
+**A imagem baixada é desenhada à mão num `<canvas>`.** As bibliotecas que "fotografam" a página erram fonte e recorte de um navegador para outro. Como só existe um desenho a fazer, sai mais simples calcular as posições em `tier-image.ts`. Ela sai sempre em faixas e no escuro, igual para quem baixa no celular ou no computador.
+
 **Tudo que se arrasta também se faz por menu.** Funciona com teclado, leitor de tela e dedo.
 
 ## Segurança

@@ -71,6 +71,14 @@ test('avisa antes de perder o rascunho', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Média', exact: true })).toBeVisible();
 });
 
+async function downloadImage(page: Page) {
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('button', { name: 'Baixar imagem' }).click(),
+  ]);
+  return { name: download.suggestedFilename(), bytes: readFileSync(await download.path()) };
+}
+
 test('monta só com imagens: o nome fica escondido até alguém pedir', async ({ page }) => {
   await startTierList(page, 'Só capas', ['Sem capa']);
   await page
@@ -103,6 +111,27 @@ test('monta só com imagens: o nome fica escondido até alguém pedir', async ({
   await expect(name.locator('..')).toHaveCSS('opacity', '1');
   await page.getByRole('button', { name: 'Nomes' }).click();
   await expect(best.getByText('Hollow knight').locator('..')).toHaveCSS('opacity', '1');
+
+  // Um ponto no meio da primeira capa: claro, porque a foto é clara e o fundo é quase preto.
+  const { bytes } = await downloadImage(page);
+  const [red] = await page.evaluate(
+    async (data) => {
+      const picture = await createImageBitmap(new Blob([new Uint8Array(data)]));
+      const pen = new OffscreenCanvas(picture.width, picture.height).getContext('2d')!;
+      pen.drawImage(picture, 0, 0);
+      return [...pen.getImageData(560, 490, 1, 1).data];
+    },
+    [...bytes],
+  );
+  expect(red).toBeGreaterThan(120);
+});
+
+test('quem não tem conta também baixa a tier list', async ({ page }) => {
+  await page.goto('/p/20000000-0000-4000-8000-000000000010');
+  const { name, bytes } = await downloadImage(page);
+  expect(name).toMatch(/^tudo-que-sai-do-balcao.*\.png$/);
+  // Um PNG guarda a largura em quatro bytes, a partir do 16º.
+  expect(bytes.readUInt32BE(16)).toBe(2160);
 });
 
 test('uma imagem solta numa categoria já entra nela', async ({ page }) => {

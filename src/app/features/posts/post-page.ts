@@ -95,7 +95,13 @@ import { VoteRing } from './vote-ring';
           <app-markdown-text class="mt-5 block max-w-prose" [text]="data.body" />
         }
         @if (data.tiers; as tiers) {
-          <app-tier-list-view class="mt-6 block" [tiers]="tiers" [pool]="data.pool" />
+          <app-tier-list-view
+            class="mt-6 block"
+            [tiers]="tiers"
+            [pool]="data.pool"
+            [heading]="data.title"
+            [byline]="'Por ' + data.author_name + ', em ' + data.community_name"
+          />
         }
 
         <div class="mt-6 -ml-3 flex items-center justify-between">
