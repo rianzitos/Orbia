@@ -21,6 +21,8 @@ ul.cdk-drop-list-receiving {
 }
 
 li {
+  display: flex;
+  align-items: center;
   max-width: 100%;
 }
 .empty {
@@ -33,33 +35,46 @@ li {
   display: none;
 }
 
-.tier-chip {
-  background: var(--page);
-  box-shadow: inset 0 0 0 1.5px var(--line);
+/* O contorno fica por fora da capa, para não cobrir a imagem. */
+.grip,
+.slot {
+  --tile: var(--page);
+  display: inline-flex;
+  max-width: 100%;
+  border-radius: 999px;
+}
+.grip {
+  box-shadow: 0 0 0 1.5px var(--line);
   cursor: grab;
-  text-align: left;
   touch-action: manipulation;
 }
-.tier-chip:hover {
-  box-shadow: inset 0 0 0 1.5px var(--soft);
+.grip:hover {
+  box-shadow: 0 0 0 1.5px var(--soft);
+}
+.pictured {
+  border-radius: 6px;
+}
+.grip.pictured {
+  box-shadow: none;
+}
+.grip.pictured:hover {
+  box-shadow: 0 0 0 2px var(--soft);
 }
 
-/* O espaço onde o item vai cair. */
+/* O espaço onde o item vai cair: do tamanho dele, para nada pular ao soltar. */
 .slot {
-  display: inline-block;
-  min-height: 2.5rem;
-  padding: 0.25rem 0.875rem;
-  border-radius: 999px;
-  border: 2px dashed var(--violet);
-  color: transparent;
-  font-size: var(--text-sm);
+  outline: 2px dashed var(--violet);
+  outline-offset: -2px;
+}
+.slot app-tier-item {
+  visibility: hidden;
 }
 
 /* A cópia que segue o ponteiro. */
-.cdk-drag-preview .tier-chip {
+.cdk-drag-preview .grip {
   cursor: grabbing;
   box-shadow:
-    inset 0 0 0 1.5px var(--violet),
+    0 0 0 2px var(--violet),
     0 14px 28px -10px rgb(11 15 25 / 0.5);
 }
 .cdk-drag-animating,

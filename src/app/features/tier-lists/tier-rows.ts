@@ -1,11 +1,17 @@
-import { Component, inject, input } from '@angular/core';
-import { Images } from '../../core/images';
+import { Component, input } from '@angular/core';
 import type { Tier, TierItem } from '../../core/models';
 import { TIER_COLORS } from './tier-colors';
+import { TierItemTile } from './tier-item-tile';
 
-/** A tier list no formato clássico de faixas, com todos os itens à vista. */
+/**
+ * A tier list no formato clássico de faixas, com todos os itens à vista.
+ *
+ * O tabindex nas capas faz o toque contar como foco, e o foco mostra o nome. Negativo, ele
+ * não cria dezenas de paradas para quem usa Tab: essa pessoa tem o botão "Nomes".
+ */
 @Component({
   selector: 'app-tier-rows',
+  imports: [TierItemTile],
   template: `
     <dl>
       @for (tier of tiers(); track $index) {
@@ -18,12 +24,7 @@ import { TIER_COLORS } from './tier-colors';
           </dt>
           <dd>
             @for (item of tier.items; track $index) {
-              <span class="tier-chip">
-                @if (item.image_path; as path) {
-                  <img [src]="images.smallUrl(path)" alt="" loading="lazy" />
-                }
-                {{ item.label }}
-              </span>
+              <app-tier-item [item]="item" [attr.tabindex]="item.image_path ? -1 : null" />
             } @empty {
               <span class="py-2 text-sm text-soft">Vazia</span>
             }
@@ -35,12 +36,7 @@ import { TIER_COLORS } from './tier-colors';
           <dt class="bg-panel">Fora</dt>
           <dd>
             @for (item of pool(); track $index) {
-              <span class="tier-chip">
-                @if (item.image_path; as path) {
-                  <img [src]="images.smallUrl(path)" alt="" loading="lazy" />
-                }
-                {{ item.label }}
-              </span>
+              <app-tier-item [item]="item" [attr.tabindex]="item.image_path ? -1 : null" />
             }
           </dd>
         </div>
@@ -87,7 +83,6 @@ import { TIER_COLORS } from './tier-colors';
   `,
 })
 export class TierRows {
-  protected readonly images = inject(Images);
   protected readonly colors = TIER_COLORS;
 
   readonly tiers = input.required<Tier[]>();

@@ -86,8 +86,41 @@ describe('TierDraft', () => {
   });
 
   it('sabe quais imagens sobraram', () => {
-    draft.setImage(idOf('Pudim'), 'x/velha.webp');
-    draft.setImage(idOf('Pudim'), 'x/nova.webp');
+    draft.finishUpload(idOf('Pudim'), 'x/velha.webp');
+    draft.finishUpload(idOf('Pudim'), 'x/nova.webp');
     expect(draft.leftoverPaths(draft.snapshot())).toEqual(['x/velha.webp']);
+  });
+
+  it('cria um item por imagem, direto na categoria em que ela foi solta', () => {
+    const [s] = draft.tiers();
+    expect(draft.addImages(['Mina 7', 'Coruja'], s.id)).toHaveLength(2);
+    expect(labels(s.id)).toEqual(['Mina 7', 'Coruja']);
+    expect(labels(POOL)).toEqual(['Pudim', 'Broa', 'Sonho']);
+  });
+
+  it('não publica enquanto uma imagem ainda sobe', () => {
+    const [id] = draft.addImages(['Mina 7'], draft.tiers()[0].id);
+    expect(draft.problem()).toContain('subindo');
+    draft.finishUpload(id, 'x/mina.webp');
+    expect(draft.problem()).toBeNull();
+    expect(draft.snapshot().tiers[0].items).toEqual([
+      { label: 'Mina 7', image_path: 'x/mina.webp' },
+    ]);
+  });
+
+  it('se a troca de imagem falha, a antiga continua', () => {
+    const id = idOf('Pudim');
+    draft.finishUpload(id, 'x/velha.webp');
+    draft.startUpload(id);
+    draft.showPreview(id, 'blob:nova');
+    draft.finishUpload(id, null);
+    expect(draft.findItem(id)).toMatchObject({ image_path: 'x/velha.webp', preview: undefined });
+  });
+
+  it('renomeia, mas não aceita nome vazio', () => {
+    const id = idOf('Pudim');
+    draft.renameItem(id, '  Pudim de leite ');
+    draft.renameItem(id, '   ');
+    expect(draft.findItem(id)?.label).toBe('Pudim de leite');
   });
 });

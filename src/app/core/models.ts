@@ -26,6 +26,8 @@ export type Person = Pick<Profile, 'username' | 'display_name' | 'avatar_path'>;
 export interface TierItem {
   label: string;
   image_path: string | null;
+  /** Só no editor: a imagem reduzida que ainda está no navegador, antes de terminar de subir. */
+  preview?: string;
 }
 
 export interface Tier {

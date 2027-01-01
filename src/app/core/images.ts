@@ -1,5 +1,6 @@
 import { Service, inject } from '@angular/core';
 import { AppError, toAppError } from './errors';
+import type { TierItem } from './models';
 import { Session } from './session';
 import { SUPABASE } from './supabase';
 
@@ -14,8 +15,27 @@ export interface StoredImage {
   height: number;
 }
 
-const FULL_SIDE = 1600;
-const SMALL_SIDE = 720;
+interface Drawing {
+  blob: Blob;
+  width: number;
+  height: number;
+}
+
+/** Uma imagem já reduzida, pronta para enviar: a completa e a "-sm", que as listas carregam. */
+export interface PreparedImage {
+  full: Drawing;
+  small: Drawing;
+}
+
+interface Sides {
+  full: number;
+  small: number;
+}
+
+const POST_SIDES: Sides = { full: 1600, small: 720 };
+// Uma tier list pode ter 60 imagens, e cada uma aparece pequena. Guardar menos deixa a
+// página leve e poupa o espaço gratuito do servidor.
+const ITEM_SIDES: Sides = { full: 960, small: 480 };
 const AVATAR_SIDE = 320;
 
 /** Prepara, envia e localiza imagens. */
@@ -24,13 +44,16 @@ export class Images {
   private readonly db = inject(SUPABASE);
   private readonly session = inject(Session);
 
-  /** Envia duas versões: a completa e a "-sm", que é a que o feed carrega. */
   async uploadPostImage(file: File): Promise<StoredImage> {
-    const source = await decode(file);
-    const full = await render(source, FULL_SIDE);
-    const small = await render(source, SMALL_SIDE);
-    source.close();
+    return this.send(await prepare(file, POST_SIDES));
+  }
 
+  /** Reduz a imagem de um item de tier list, sem enviar. A pequena já serve de prévia. */
+  prepareItemImage(file: File): Promise<PreparedImage> {
+    return prepare(file, ITEM_SIDES);
+  }
+
+  async send({ full, small }: PreparedImage): Promise<StoredImage> {
     const path = this.newPath(full.blob.type);
     await this.put('post-images', path, full.blob);
     await this.put('post-images', smallPath(path), small.blob);
@@ -52,6 +75,11 @@ export class Images {
 
   smallUrl(path: string): string {
     return this.url('post-images', smallPath(path));
+  }
+
+  /** O endereço da imagem de um item, ou null se ele é só texto. */
+  itemUrl(item: TierItem): string | null {
+    return item.preview ?? (item.image_path ? this.smallUrl(item.image_path) : null);
   }
 
   /** Apaga sem reclamar: um arquivo órfão não deve impedir a pessoa de seguir. */
@@ -104,6 +132,15 @@ export function fitWithin(width: number, height: number, maxSide: number) {
   };
 }
 
+async function prepare(file: File, sides: Sides): Promise<PreparedImage> {
+  const source = await decode(file);
+  try {
+    return { full: await render(source, sides.full), small: await render(source, sides.small) };
+  } finally {
+    source.close(); // uma foto aberta ocupa dezenas de MB
+  }
+}
+
 async function decode(file: File): Promise<ImageBitmap> {
   const problem = imageProblem(file);
   if (problem) {
@@ -124,7 +161,7 @@ async function decode(file: File): Promise<ImageBitmap> {
 
 // Redesenhar num canvas reduz o peso e, de quebra, descarta os metadados da foto,
 // que podem incluir o endereço de onde ela foi tirada.
-async function render(source: ImageBitmap, maxSide: number, crop?: 'square') {
+async function render(source: ImageBitmap, maxSide: number, crop?: 'square'): Promise<Drawing> {
   const side = Math.min(source.width, source.height);
   const area =
     crop === 'square'
@@ -135,12 +172,19 @@ async function render(source: ImageBitmap, maxSide: number, crop?: 'square') {
   const canvas = document.createElement('canvas');
   canvas.width = width;
   canvas.height = height;
-  canvas.getContext('2d')!.drawImage(source, area.x, area.y, area.w, area.h, 0, 0, width, height);
+  const pen = canvas.getContext('2d')!;
+  pen.drawImage(source, area.x, area.y, area.w, area.h, 0, 0, width, height);
 
   const blob = await toBlob(canvas, 'image/webp', 0.86);
   // O Safari não gera WebP e devolve PNG, que ficaria enorme para uma foto.
-  const usable = blob.type === 'image/webp' ? blob : await toBlob(canvas, 'image/jpeg', 0.86);
-  return { blob: usable, width, height };
+  if (blob.type === 'image/webp') {
+    return { blob, width, height };
+  }
+  // JPEG não tem transparência: sem um fundo, o logo recortado de alguém ficaria preto.
+  pen.globalCompositeOperation = 'destination-over';
+  pen.fillStyle = '#fff';
+  pen.fillRect(0, 0, width, height);
+  return { blob: await toBlob(canvas, 'image/jpeg', 0.86), width, height };
 }
 
 function toBlob(canvas: HTMLCanvasElement, type: string, quality: number): Promise<Blob> {

@@ -1,5 +1,11 @@
+import { readFileSync } from 'node:fs';
 import { type Page, expect, test } from '@playwright/test';
 import { createCommunity, signUp } from './pessoas';
+
+const PICTURE = readFileSync(
+  'supabase/seed-images/10000000-0000-4000-8000-000000000008/travessia.webp',
+);
+const picture = (name: string) => ({ name, mimeType: 'image/webp', buffer: PICTURE });
 
 async function startTierList(page: Page, title: string, items: string[]): Promise<void> {
   await signUp(page, 'Rui Teste');
@@ -63,4 +69,56 @@ test('avisa antes de perder o rascunho', async ({ page }) => {
   await expect(warning).toBeVisible();
   await warning.getByRole('button', { name: 'Cancelar' }).click();
   await expect(page.getByRole('button', { name: 'Média', exact: true })).toBeVisible();
+});
+
+test('monta só com imagens: o nome fica escondido até alguém pedir', async ({ page }) => {
+  await startTierList(page, 'Só capas', ['Sem capa']);
+  await page
+    .getByLabel('Imagens para virar itens')
+    .setInputFiles([picture('hollow-knight.webp'), picture('IMG_2034.webp')]);
+
+  // O nome do arquivo vira a descrição; quando ele não diz nada, a pessoa renomeia.
+  await expect(page.getByRole('img', { name: 'Hollow knight' })).toBeVisible();
+  await page.getByRole('button', { name: 'Imagem 1', exact: true }).click();
+  await page.getByRole('menuitem', { name: 'Mudar o nome' }).click();
+  await page.getByLabel('Nome', { exact: true }).fill('Travessia');
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('button', { name: 'Travessia', exact: true })).toBeFocused();
+
+  await moveByMenu(page, 'Hollow knight', 'S');
+  await moveByMenu(page, 'Travessia', 'S');
+  await moveByMenu(page, 'Sem capa', 'A');
+  await expect(page.getByText('Enviando')).toBeHidden();
+  await page.getByRole('main').getByRole('button', { name: 'Publicar' }).click();
+  await expect(page.getByRole('heading', { name: 'Só capas' })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Faixas' }).click();
+  const best = page.locator('dd').first();
+  await expect(best.getByRole('img')).toHaveCount(2);
+  await expect(page.locator('dd').nth(1)).toHaveText('Sem capa');
+
+  const name = best.getByText('Travessia');
+  await expect(name.locator('..')).toHaveCSS('opacity', '0');
+  await best.getByRole('img', { name: 'Travessia' }).click();
+  await expect(name.locator('..')).toHaveCSS('opacity', '1');
+  await page.getByRole('button', { name: 'Nomes' }).click();
+  await expect(best.getByText('Hollow knight').locator('..')).toHaveCSS('opacity', '1');
+});
+
+test('uma imagem solta numa categoria já entra nela', async ({ page }) => {
+  await startTierList(page, 'Soltando', ['Pudim']);
+  const transfer = await page.evaluateHandle(
+    (bytes) => {
+      const data = new DataTransfer();
+      data.items.add(new File([new Uint8Array(bytes)], 'mina-7.webp', { type: 'image/webp' }));
+      data.items.add(new File(['x'], 'musica.mp3', { type: 'audio/mpeg' }));
+      return data;
+    },
+    [...PICTURE],
+  );
+  const target = page.getByRole('list', { name: 'Categoria B' });
+  await target.dispatchEvent('drop', { dataTransfer: transfer });
+
+  await expect(target.getByRole('img', { name: 'Mina 7' })).toBeVisible();
+  await expect(page.getByText('1 arquivo ficou de fora')).toBeVisible();
 });
