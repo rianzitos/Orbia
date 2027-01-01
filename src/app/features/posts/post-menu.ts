@@ -109,15 +109,10 @@ export class PostMenu {
     }
     const post = this.post();
     try {
+      // Antes de excluir: depois, os itens já não existem para dizer quais eram as imagens.
+      const pictures = await this.posts.imagePaths(post);
       await this.posts.remove(post.id);
-      const pictures = [
-        post.image_path,
-        ...(post.tiers ?? []).flatMap((t) => t.items.map((i) => i.image_path)),
-      ];
-      void this.images.discard(
-        'post-images',
-        pictures.filter((path) => path !== null),
-      );
+      void this.images.discard('post-images', pictures);
       this.toasts.ok('Publicação excluída.');
       this.removed.emit();
     } catch (error) {

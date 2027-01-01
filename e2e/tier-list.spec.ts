@@ -151,3 +151,21 @@ test('uma imagem solta numa categoria já entra nela', async ({ page }) => {
   await expect(target.getByRole('img', { name: 'Mina 7' })).toBeVisible();
   await expect(page.getByText('1 arquivo ficou de fora')).toBeVisible();
 });
+
+test('excluir leva junto a imagem do item que ficou sem categoria', async ({ page, request }) => {
+  await startTierList(page, 'Vai sumir', ['Classificado']);
+  await page.getByLabel('Imagens para virar itens').setInputFiles([picture('sobrou.webp')]);
+  await moveByMenu(page, 'Classificado', 'S');
+  await expect(page.getByText('Enviando')).toBeHidden();
+  await page.getByRole('main').getByRole('button', { name: 'Publicar' }).click();
+  await expect(page.getByRole('heading', { name: 'Vai sumir' })).toBeVisible();
+  await page.getByRole('button', { name: 'Faixas' }).click();
+  const address = (await page.getByRole('img', { name: 'Sobrou' }).getAttribute('src'))!;
+  expect((await request.get(address)).ok()).toBe(true);
+
+  await page.getByRole('button', { name: 'Mais ações' }).first().click();
+  await page.getByRole('menuitem', { name: 'Excluir' }).click();
+  await page.getByRole('button', { name: 'Excluir publicação' }).click();
+  await expect(page.getByText('Publicação excluída.')).toBeVisible();
+  await expect.poll(async () => (await request.get(address)).ok()).toBe(false);
+});

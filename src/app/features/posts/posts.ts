@@ -191,6 +191,21 @@ export class Posts {
     unwrap(await this.db.from('posts').update(data).eq('id', id).select('id').single());
   }
 
+  /** Todas as imagens de uma publicação, inclusive as de itens sem categoria. */
+  async imagePaths(post: Pick<FeedPost, 'id' | 'type' | 'image_path'>): Promise<string[]> {
+    if (post.type !== 'tier_list') {
+      return post.image_path ? [post.image_path] : [];
+    }
+    const items = unwrap(
+      await this.db
+        .from('tier_items')
+        .select('image_path')
+        .eq('post_id', post.id)
+        .not('image_path', 'is', null),
+    );
+    return items.flatMap((item) => item.image_path ?? []);
+  }
+
   async remove(id: string): Promise<void> {
     unwrap(await this.db.from('posts').delete().eq('id', id).select('id').single());
   }
