@@ -13,6 +13,7 @@ import { Component } from '@angular/core';
       <ul>
         <li>Seu e-mail, usado para entrar e recuperar a senha.</li>
         <li>Seus votos. As outras pessoas veem apenas o total.</li>
+        <li>Qual versão das regras você aceitou ao criar a conta.</li>
         <li>
           A senha, que nem nós vemos: o que fica guardado é um código que não dá para reverter.
         </li>

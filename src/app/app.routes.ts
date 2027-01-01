@@ -110,6 +110,11 @@ export const routes: Routes = [
           import('./features/moderation/moderation-page').then((m) => m.ModerationPage),
       },
       {
+        path: 'regras',
+        title: 'Regras',
+        loadComponent: () => import('./features/rules/rules-page').then((m) => m.RulesPage),
+      },
+      {
         path: 'privacidade',
         title: 'Privacidade',
         loadComponent: () => import('./features/static/privacy-page').then((m) => m.PrivacyPage),

@@ -1,5 +1,13 @@
-import { FormControl, Validators } from '@angular/forms';
-import { fieldError, strongPassword, trimmedMin, usernamePattern } from './validators';
+import { FormControl, FormGroup, Validators } from '@angular/forms';
+import { delay, of } from 'rxjs';
+import {
+  canSubmit,
+  fieldError,
+  mustAccept,
+  strongPassword,
+  trimmedMin,
+  usernamePattern,
+} from './validators';
 
 const field = (value: string) => new FormControl(value, { nonNullable: true });
 
@@ -28,6 +36,34 @@ describe('usernamePattern', () => {
     ['nina-01', false],
   ])('"%s" é válido? %s', (name, isValid) => {
     expect(usernamePattern(field(name)) === null).toBe(isValid);
+  });
+});
+
+describe('mustAccept', () => {
+  it('só passa com a caixa marcada', () => {
+    const control = new FormControl(false, { nonNullable: true, validators: mustAccept });
+    control.markAsTouched();
+    expect(fieldError(control)).toBe('Para continuar, você precisa aceitar.');
+    control.setValue(true);
+    expect(control.valid).toBe(true);
+  });
+});
+
+describe('canSubmit', () => {
+  const formWith = (accepted: boolean) =>
+    new FormGroup({
+      username: new FormControl('nina', { asyncValidators: () => of(null).pipe(delay(5)) }),
+      rules: new FormControl(accepted, { nonNullable: true, validators: mustAccept }),
+    });
+
+  it('não deixa passar um erro enquanto o servidor ainda responde', async () => {
+    const form = formWith(false);
+    expect(form.invalid).toBe(false); // a armadilha: está "pendente"
+    expect(await canSubmit(form)).toBe(false);
+  });
+
+  it('espera a resposta e libera', async () => {
+    expect(await canSubmit(formWith(true))).toBe(true);
   });
 });
 

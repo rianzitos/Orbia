@@ -19,7 +19,7 @@ export const REASONS: readonly { value: ReportReason; label: string }[] = [
   { value: 'harassment', label: 'Ataque ou assédio a alguém' },
   { value: 'hate', label: 'Discurso de ódio' },
   { value: 'sensitive', label: 'Conteúdo sensível sem aviso' },
-  { value: 'off_rules', label: 'Fora das regras da comunidade' },
+  { value: 'off_rules', label: 'Fora das regras da comunidade ou da ORBIA' },
   { value: 'other', label: 'Outro motivo' },
 ];
 

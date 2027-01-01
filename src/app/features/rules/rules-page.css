@@ -1,0 +1,90 @@
+.text {
+  max-width: 46rem;
+  margin-inline: auto;
+  padding: 1.5rem 1.25rem 4rem;
+}
+
+.lead {
+  max-width: 34rem;
+  font-size: var(--text-lg);
+  line-height: 1.5;
+  color: var(--soft);
+}
+
+/* O espaço entre as regras é todo por cima: a seção começa onde a outra termina, então
+   sempre há uma sob a linha de leitura. Ele também cobre o cabeçalho fixo na chegada. */
+section {
+  padding-top: 5.5rem;
+}
+.last {
+  min-height: 70dvh;
+}
+
+h2 {
+  font-size: var(--text-2xl);
+  line-height: 1.1;
+  outline: none;
+}
+.beside {
+  width: 2.75rem;
+  margin-bottom: 1rem;
+  color: var(--link);
+}
+
+.body {
+  max-width: 38rem;
+  margin-top: 1rem;
+  font-size: 1.0625rem;
+}
+
+dl {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 0.625rem 1.25rem;
+  max-width: 38rem;
+  margin-top: 1.5rem;
+}
+dt {
+  font-weight: 700;
+}
+.no {
+  color: var(--danger);
+}
+dd {
+  color: var(--soft);
+}
+
+ol {
+  display: grid;
+  gap: 1.25rem;
+  max-width: 38rem;
+  margin-top: 1.25rem;
+  padding-left: 1.5rem;
+  list-style: decimal;
+  font-size: 1.0625rem;
+}
+li::marker {
+  font-weight: 700;
+  color: var(--link);
+}
+
+@media (min-width: 68rem) {
+  .text {
+    /* Mesma conta do dial.css: onde o disco e os nomes terminam. */
+    --visible: calc(clamp(18rem, 47vh, 31rem) * 0.62);
+    margin-left: calc(var(--visible) + 13.5rem);
+    margin-right: 2rem;
+    padding-top: 2.75rem;
+  }
+  section {
+    padding-top: 7rem;
+  }
+  h2 {
+    font-size: 2.375rem;
+    line-height: 1.06;
+  }
+  /* Aqui o desenho já está no disco. */
+  .beside {
+    display: none;
+  }
+}

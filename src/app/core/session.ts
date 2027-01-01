@@ -10,6 +10,8 @@ export interface SignUpData {
   password: string;
   username: string;
   displayName: string;
+  /** A versão das regras que a pessoa aceitou. */
+  rulesVersion: string;
 }
 
 /** Quem está usando o site agora. */
@@ -59,7 +61,11 @@ export class Session {
       email: data.email,
       password: data.password,
       options: {
-        data: { username: data.username, display_name: data.displayName },
+        data: {
+          username: data.username,
+          display_name: data.displayName,
+          rules_version: data.rulesVersion,
+        },
         emailRedirectTo: `${location.origin}/`,
       },
     });

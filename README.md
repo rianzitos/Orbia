@@ -23,6 +23,10 @@ A ORBIA é uma plataforma open source de comunidades. Dá para criar e participa
 
 **Cada comunidade tem um símbolo próprio**, desenhado por código a partir do endereço dela. Nada para enviar e nenhuma imagem para guardar.
 
+**As regras também giram.** Cada regra do site fica presa ao mesmo disco, com um desenho próprio, e ele acompanha a leitura.
+
+![Página de regras: o disco violeta à esquerda com as regras presas ao aro e, à direita, a regra que está sendo lida, com exemplos do que pode e do que não pode](docs/imagens/regras.webp)
+
 <p align="center">
   <img src="docs/imagens/celular-feed.webp" width="30%" alt="Feed no celular, com o disco no topo">
   <img src="docs/imagens/celular-tier.webp" width="30%" alt="Tier list no celular, em faixas, no tema escuro">
