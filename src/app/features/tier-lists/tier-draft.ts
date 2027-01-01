@@ -13,6 +13,7 @@ export const POOL = 'pool';
 
 export interface DraftItem extends TierItem {
   id: string;
+  isUploading?: boolean;
 }
 
 export interface DraftTier {
@@ -45,6 +46,9 @@ export class TierDraft {
   readonly pool = computed(() => this.state().pool);
   readonly ranked = computed(() => this.tiers().reduce((sum, tier) => sum + tier.items.length, 0));
   readonly total = computed(() => this.ranked() + this.pool().length);
+  readonly uploading = computed(
+    () => this.allItems().filter((item) => item.isUploading === true).length,
+  );
   readonly canAddTier = computed(() => this.tiers().length < MAX_TIERS);
   readonly canRemoveTier = computed(() => this.tiers().length > MIN_TIERS);
 
@@ -56,11 +60,17 @@ export class TierDraft {
     if (this.ranked() === 0) {
       return 'Coloque pelo menos um item em alguma categoria.';
     }
+    if (this.uploading() > 0) {
+      return 'As imagens ainda estão subindo. Espere um instante e tente de novo.';
+    }
     return null;
   });
 
   // Toda imagem que já passou pelo rascunho. No fim, as que sobraram são apagadas.
   private readonly seenPaths = new Set<string>();
+  // Cada prévia segura o arquivo na memória até alguém liberar. Ver close().
+  private readonly previews = new Set<string>();
+  private closed = false;
 
   // O estado de partida. Como toda mudança cria um objeto novo, comparar a referência
   // basta para saber se a pessoa mexeu em algo.
@@ -118,6 +128,22 @@ export class TierDraft {
     return labels.length - accepted.length;
   }
 
+  /**
+   * Um item por nome, à espera da imagem. Devolve os ids na ordem recebida; vêm menos ids
+   * que nomes quando o limite não deixa entrar todos.
+   */
+  addImages(labels: string[], listId = POOL): string[] {
+    const items = labels.slice(0, MAX_ITEMS - this.total()).map((label): DraftItem => ({
+      id: crypto.randomUUID(),
+      label: label.slice(0, ITEM_LENGTH).trim(),
+      image_path: null,
+      isUploading: true,
+    }));
+    const target = this.tiers().some((tier) => tier.id === listId) ? listId : POOL;
+    this.mapLists((current, id) => (id === target ? [...current, ...items] : current));
+    return items.map((item) => item.id);
+  }
+
   /** `listId` é o id de uma categoria ou POOL. Sem `index`, vai para o fim. */
   moveItem(itemId: string, listId: string, index = Infinity): void {
     const item = this.findItem(itemId);
@@ -147,13 +173,46 @@ export class TierDraft {
     this.mapLists((items) => items.filter((item) => item.id !== itemId));
   }
 
-  setImage(itemId: string, path: string | null): void {
+  /** Nome vazio não vale: o item fica com o que já tinha. */
+  renameItem(itemId: string, label: string): void {
+    const name = label.slice(0, ITEM_LENGTH).trim();
+    if (name) {
+      this.editItem(itemId, { label: name });
+    }
+  }
+
+  startUpload(itemId: string): void {
+    this.editItem(itemId, { isUploading: true });
+  }
+
+  /** Mostra a imagem nova antes de ela subir. A antiga só é trocada quando o envio dá certo. */
+  showPreview(itemId: string, preview: string): void {
+    this.previews.add(preview);
+    this.editItem(itemId, { preview });
+  }
+
+  /** `path` nulo quer dizer que o envio falhou: volta a imagem de antes, ou só o nome. */
+  finishUpload(itemId: string, path: string | null): void {
     if (path) {
       this.seenPaths.add(path);
+      this.editItem(itemId, { image_path: path, isUploading: false });
+    } else {
+      this.editItem(itemId, { preview: undefined, isUploading: false });
     }
-    this.mapLists((items) =>
-      items.map((item) => (item.id === itemId ? { ...item, image_path: path } : item)),
-    );
+  }
+
+  removeImage(itemId: string): void {
+    this.editItem(itemId, { image_path: null, preview: undefined });
+  }
+
+  /** A pessoa saiu da página. Um envio que terminar depois disso não tem mais dono. */
+  close(): void {
+    this.closed = true;
+    this.previews.forEach((url) => URL.revokeObjectURL(url));
+  }
+
+  isClosed(): boolean {
+    return this.closed;
   }
 
   addTier(): void {
@@ -196,10 +255,12 @@ export class TierDraft {
     });
   }
 
+  labels(): string[] {
+    return this.allItems().map((item) => item.label);
+  }
+
   findItem(itemId: string): DraftItem | undefined {
-    return [this.pool(), ...this.tiers().map((tier) => tier.items)]
-      .flat()
-      .find((item) => item.id === itemId);
+    return this.allItems().find((item) => item.id === itemId);
   }
 
   listOf(itemId: string): string | undefined {
@@ -215,6 +276,16 @@ export class TierDraft {
       [kept.pool, ...kept.tiers.map((tier) => tier.items)].flat().map((item) => item.image_path),
     );
     return [...this.seenPaths].filter((path) => !used.has(path));
+  }
+
+  private allItems(): DraftItem[] {
+    return [this.pool(), ...this.tiers().map((tier) => tier.items)].flat();
+  }
+
+  private editItem(itemId: string, changes: Partial<DraftItem>): void {
+    this.mapLists((items) =>
+      items.map((item) => (item.id === itemId ? { ...item, ...changes } : item)),
+    );
   }
 
   private itemsIn(listId: string): DraftItem[] {

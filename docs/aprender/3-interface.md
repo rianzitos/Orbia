@@ -134,6 +134,25 @@ O Angular CDK dá o **comportamento** (arrastar, abrir menu, prender o foco num 
 
 Ao soltar, o CDK avisa. Quem muda os dados somos nós, em `tier-draft.ts`, uma classe que não conhece a tela. Ela recebe "mova este item para lá" e devolve um estado novo. Por isso dá para testar cada regra dela sem abrir um navegador.
 
+### Soltar arquivos do computador
+
+📄 `filesDropped`, em `tier-editor.ts`
+
+Arrastar um item dentro da página é com o CDK. Arrastar um **arquivo** para dentro dela é outra coisa: são os eventos `dragover` e `drop` do navegador. Duas pegadinhas:
+
+- Sem `preventDefault()` no `dragover`, o navegador não deixa soltar.
+- Se a pessoa erra o alvo, o navegador abre a imagem no lugar do site e o rascunho some. Por isso o editor escuta o documento inteiro, e não só a caixa.
+
+As imagens sobem por uma fila atendida por três ao mesmo tempo. Uma de cada vez seria lento; sessenta juntas travariam um celular.
+
+### A tier list vira um arquivo
+
+📄 `src/app/features/tier-lists/tier-image.ts`
+
+O botão "Baixar imagem" desenha num `<canvas>`, que é uma folha em branco: não existe CSS, `flex` nem quebra de linha. `wrapText` e `flow` fazem essas duas contas. São funções puras e recebem a régua de texto como parâmetro, então o teste usa uma régua de mentira em que toda letra mede 10.
+
+Uma pegadinha: se a capa viesse de outro site sem permissão, o navegador "sujaria" o canvas e não deixaria salvar. Por isso a imagem é baixada com `fetch` antes de ser desenhada, e a que falha sai com o nome escrito.
+
 ### Estado novo, não estado alterado
 
 ```ts

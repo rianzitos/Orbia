@@ -411,25 +411,3 @@
   inherits: false;
   initial-value: 0deg;
 }
-
-/* Item de tier list: igual na leitura e no editor. */
-.tier-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  min-height: 2.5rem;
-  max-width: 100%;
-  padding: 0.25rem 0.875rem;
-  border-radius: 999px;
-  background: var(--panel);
-  font-size: var(--text-sm);
-  font-weight: 500;
-  line-height: 1.25;
-}
-.tier-chip img {
-  width: 2rem;
-  height: 2rem;
-  margin-left: -0.625rem;
-  border-radius: 50%;
-  object-fit: cover;
-}

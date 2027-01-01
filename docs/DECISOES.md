@@ -48,6 +48,12 @@ Por que as coisas são como são. Cada item diz o que foi escolhido, o motivo e 
 
 **Tier list tem duas formas de ler.** A órbita é a cara do projeto; as faixas são mais práticas. No celular, as faixas vêm primeiro, porque os nomes não cabem entre os anéis.
 
+**Item com imagem mostra só a imagem.** A capa já diz o que é; o nome ao lado repetia e roubava espaço. Ele vira a descrição para quem não enxerga e aparece ao passar o mouse, tocar ou pelo botão "Nomes". As capas têm a mesma altura e cada uma mantém a própria proporção, para não cortar nenhuma.
+
+**A imagem do item é guardada menor.** Até 960 px, contra 1600 px da publicação. Uma tier list pode ter 60, e o espaço gratuito do servidor é de 1 GB.
+
+**A imagem baixada é desenhada à mão num `<canvas>`.** As bibliotecas que "fotografam" a página erram fonte e recorte de um navegador para outro. Como só existe um desenho a fazer, sai mais simples calcular as posições em `tier-image.ts`. Ela sai sempre em faixas e no escuro, igual para quem baixa no celular ou no computador.
+
 **Tudo que se arrasta também se faz por menu.** Funciona com teclado, leitor de tela e dedo.
 
 ## Segurança

@@ -1,9 +1,9 @@
 import { type CdkDragDrop, CdkDrag, CdkDragPlaceholder, CdkDropList } from '@angular/cdk/drag-drop';
 import { CdkMenu, CdkMenuItem, CdkMenuTrigger } from '@angular/cdk/menu';
-import { Component, inject, input, output } from '@angular/core';
-import { LucideImage, LucideImageOff, LucideTrash2 } from '@lucide/angular';
-import { Images } from '../../core/images';
+import { Component, input, output } from '@angular/core';
+import { LucideImage, LucideImageOff, LucidePencil, LucideTrash2 } from '@lucide/angular';
 import { type DraftItem, type DraftTier, POOL } from './tier-draft';
+import { TierItemTile } from './tier-item-tile';
 
 export interface ItemMove {
   itemId: string;
@@ -26,7 +26,9 @@ export interface ItemMove {
     CdkMenuTrigger,
     LucideImage,
     LucideImageOff,
+    LucidePencil,
     LucideTrash2,
+    TierItemTile,
   ],
   template: `
     <ul
@@ -40,17 +42,21 @@ export interface ItemMove {
         <li cdkDrag [cdkDragData]="item.id" [cdkDragStartDelay]="{ touch: 180, mouse: 0 }">
           <button
             type="button"
-            class="tier-chip"
+            class="grip"
+            [class.pictured]="item.image_path || item.isUploading"
             [id]="'item-' + item.id"
             [cdkMenuTriggerFor]="menu"
             [cdkMenuTriggerData]="{ item }"
           >
-            @if (item.image_path; as path) {
-              <img [src]="images.smallUrl(path)" alt="" draggable="false" />
-            }
-            {{ item.label }}
+            <app-tier-item [item]="item" [isUploading]="item.isUploading === true" />
           </button>
-          <span class="slot" *cdkDragPlaceholder>{{ item.label }}</span>
+          <span
+            class="slot"
+            [class.pictured]="item.image_path || item.isUploading"
+            *cdkDragPlaceholder
+          >
+            <app-tier-item [item]="item" [isUploading]="item.isUploading === true" />
+          </span>
         </li>
       } @empty {
         <li class="empty">{{ emptyText() }}</li>
@@ -102,12 +108,22 @@ export interface ItemMove {
           type="button"
           cdkMenuItem
           class="menu-item"
-          (cdkMenuItemTriggered)="imageWanted.emit(item.id)"
+          (cdkMenuItemTriggered)="renameWanted.emit(item.id)"
         >
-          <svg lucideImage aria-hidden="true"></svg>
-          {{ item.image_path ? 'Trocar imagem' : 'Colocar imagem' }}
+          <svg lucidePencil aria-hidden="true"></svg> Mudar o nome
         </button>
-        @if (item.image_path) {
+        @if (!item.isUploading) {
+          <button
+            type="button"
+            cdkMenuItem
+            class="menu-item"
+            (cdkMenuItemTriggered)="imageWanted.emit(item.id)"
+          >
+            <svg lucideImage aria-hidden="true"></svg>
+            {{ item.image_path ? 'Trocar imagem' : 'Colocar imagem' }}
+          </button>
+        }
+        @if (item.image_path && !item.isUploading) {
           <button
             type="button"
             cdkMenuItem
@@ -131,7 +147,6 @@ export interface ItemMove {
   styleUrl: './tier-dropzone.css',
 })
 export class TierDropzone {
-  protected readonly images = inject(Images);
   protected readonly pool = POOL;
 
   readonly listId = input.required<string>();
@@ -143,6 +158,7 @@ export class TierDropzone {
   readonly moved = output<ItemMove>();
   readonly nudged = output<{ itemId: string; step: -1 | 1 }>();
   readonly removed = output<string>();
+  readonly renameWanted = output<string>();
   readonly imageWanted = output<string>();
   readonly imageRemoved = output<string>();
 

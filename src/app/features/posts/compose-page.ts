@@ -362,6 +362,7 @@ export class ComposePage implements HasDraft {
       ? this.tierList.snapshot()
       : { tiers: published?.tiers ?? [], pool: published?.pool ?? [] };
     void this.images.discard('post-images', this.tierList.leftoverPaths(kept));
+    this.tierList.close();
   }
 
   private discardUploaded(): void {

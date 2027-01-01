@@ -49,6 +49,10 @@ for (const theme of ['light', 'dark'] as const) {
       await page.getByRole('button', { name: 'Tier list' }).click();
       await page.getByLabel('Itens', { exact: true }).fill('Pudim\nBroa');
       await page.getByRole('button', { name: 'Adicionar', exact: true }).click();
+      await page
+        .getByLabel('Imagens para virar itens')
+        .setInputFiles('supabase/seed-images/10000000-0000-4000-8000-000000000008/travessia.webp');
+      await expect(page.getByRole('img', { name: 'Travessia' })).toBeVisible();
       await expectNoProblems(page);
       await page.getByRole('button', { name: 'Pudim', exact: true }).click();
       await expect(page.getByRole('menu')).toBeVisible();

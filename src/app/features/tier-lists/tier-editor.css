@@ -1,3 +1,8 @@
+.entry {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 0.5rem;
+}
 textarea {
   height: 3rem;
   min-height: 3rem;
@@ -13,6 +18,11 @@ textarea {
   margin-top: 0.75rem;
   border-radius: 6px;
   background: var(--panel);
+  transition: box-shadow 140ms;
+}
+/* Há um arquivo sobre a página: aqui é onde ele cai. */
+.pool.waiting {
+  box-shadow: inset 0 0 0 3px var(--violet);
 }
 
 .tier {
@@ -54,6 +64,12 @@ textarea {
 }
 
 @media (max-width: 39.99rem) {
+  .entry {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .entry .btn:last-child {
+    grid-column: 1 / -1;
+  }
   .tier {
     grid-template-columns: 5rem minmax(0, 1fr) auto;
   }
