@@ -3,7 +3,7 @@ import { toAppError, unwrap } from '../../core/errors';
 import type { CommentRow, Person } from '../../core/models';
 import { SUPABASE } from '../../core/supabase';
 
-export type PostComment = Omit<CommentRow, 'post_id'> & { author: Person };
+export type PostComment = Omit<CommentRow, 'post_id' | 'reply_to_id'> & { author: Person };
 
 /** Um comentário com as respostas penduradas nele. */
 export interface CommentNode extends PostComment {

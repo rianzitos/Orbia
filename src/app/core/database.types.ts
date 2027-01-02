@@ -14,6 +14,7 @@ export type Database = {
           parent_comment_id: string | null;
           post_id: string;
           removed_at: string | null;
+          reply_to_id: string | null;
           updated_at: string | null;
         };
         ComputedFields: never;
@@ -27,6 +28,7 @@ export type Database = {
           parent_comment_id?: string | null;
           post_id: string;
           removed_at?: string | null;
+          reply_to_id?: string | null;
           updated_at?: string | null;
         };
         Update: {
@@ -39,6 +41,7 @@ export type Database = {
           parent_comment_id?: string | null;
           post_id?: string;
           removed_at?: string | null;
+          reply_to_id?: string | null;
           updated_at?: string | null;
         };
         Relationships: [
@@ -68,6 +71,13 @@ export type Database = {
             columns: ['post_id'];
             isOneToOne: false;
             referencedRelation: 'posts';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'comments_reply_to_id_fkey';
+            columns: ['reply_to_id'];
+            isOneToOne: false;
+            referencedRelation: 'comments';
             referencedColumns: ['id'];
           },
         ];
@@ -610,6 +620,22 @@ export type Database = {
           title: string;
         }[];
       };
+      my_notifications: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          actor_avatar_path: string;
+          actor_name: string;
+          actor_username: string;
+          comment_id: string;
+          excerpt: string;
+          happened_at: string;
+          is_new: boolean;
+          kind: string;
+          post_id: string;
+          post_title: string;
+          vote_count: number;
+        }[];
+      };
       save_tier_list: {
         Args: {
           p_body: string;
@@ -683,6 +709,7 @@ export type Database = {
           isSetofReturn: true;
         };
       };
+      see_notifications: { Args: { p_until: string }; Returns: undefined };
       set_member_role: {
         Args: {
           p_community_id: string;
@@ -691,6 +718,7 @@ export type Database = {
         };
         Returns: undefined;
       };
+      unread_notifications: { Args: Record<PropertyKey, never>; Returns: number };
     };
     Enums: {
       community_role: 'owner' | 'moderator' | 'member';

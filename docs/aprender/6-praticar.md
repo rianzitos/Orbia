@@ -85,7 +85,7 @@ O da edição de tier list, em que um `effect` lia um signal sem querer e desfaz
 <details>
 <summary><strong>O que você faria diferente?</strong></summary>
 
-Tenha uma resposta sua. Algumas honestas: notificações ficaram de fora; a busca traz só os 20 primeiros resultados; o site não é gerado no servidor, então buscadores veem menos; falta excluir a conta. Reconhecer limite conta a favor.
+Tenha uma resposta sua. Algumas honestas: as notificações só aparecem dentro do site; a busca traz só os 20 primeiros resultados; o site não é gerado no servidor, então buscadores veem menos; falta excluir a conta. Reconhecer limite conta a favor.
 </details>
 
 <details>

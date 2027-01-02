@@ -11,6 +11,14 @@ article {
   padding-top: 0.875rem;
 }
 
+/* Quem chega por uma notificação cai direto no comentário. Clicar em outro lugar tira o realce. */
+article:focus {
+  outline: none;
+  background: var(--panel);
+  border-radius: 14px;
+  box-shadow: 0 0 0 0.5rem var(--panel);
+}
+
 .ghost {
   width: var(--face);
   height: var(--face);

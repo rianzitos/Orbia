@@ -14,6 +14,10 @@ Por que as coisas são como são. Cada item diz o que foi escolhido, o motivo e 
 
 **Comentário apagado com respostas vira "comentário apagado".** Sumir com ele deixaria a conversa sem sentido.
 
+**Notificação só do que é com você.** Comentário na sua publicação, resposta ao seu comentário e voto a favor. Duas pessoas conversando entre si no seu post não avisam você.
+
+**Votos chegam somados e sem nome.** O voto é privado, e a notificação não pode ser a porta dos fundos. Voto contra não avisa: não há o que fazer com essa informação, só ficar chateado.
+
 **A moderação não vê quem denunciou.** O banco não entrega essa coluna para ninguém, nem pela API. Protege quem denuncia e evita retaliação.
 
 **As regras do site valem por cima das da comunidade.** Cada comunidade escreve só o que é próprio dela. O texto mora no código (`features/rules/rules.ts`), e não no banco: mudar uma regra passa por revisão e fica no histórico do Git.
@@ -29,6 +33,10 @@ Por que as coisas são como são. Cada item diz o que foi escolhido, o motivo e 
 **Contadores guardados, mantidos por trigger.** Ver [capítulo 4](aprender/4-supabase.md#triggers-o-que-acontece-junto). *O que se perde:* uma publicação muito votada no mesmo segundo faz uma pequena fila naquela linha.
 
 **Sem tabela `tier_lists`.** A especificação previa uma. Como ela só teria o id da publicação, categorias e itens apontam direto para `posts`. Uma tabela e um `join` a menos.
+
+**Notificações são calculadas, não guardadas.** Elas saem dos comentários e votos que já existem, e o banco só guarda quando cada pessoa olhou pela última vez. Não ocupa espaço, e um comentário apagado ou removido deixa de avisar sem código para isso. *O que se perde:* não dá para marcar uma só como não lida. Medido com 500 publicações e 200 mil votos numa conta só: 4 ms para contar.
+
+**O sininho pergunta de minuto em minuto.** Só com a aba aberta na tela, e também ao voltar para ela. Avisar na hora pediria uma conexão aberta por pessoa, e um minuto de atraso não incomoda ninguém.
 
 **Id criado no navegador.** Tentar de novo depois de uma falha não duplica a publicação.
 
@@ -75,7 +83,7 @@ Por que as coisas são como são. Cada item diz o que foi escolhido, o motivo e 
 Em ordem do que faria mais diferença:
 
 1. **Excluir a própria conta.** Hoje depende de quem mantém o site.
-2. **Notificação de resposta.** É o que faz a pessoa voltar.
+2. **Aviso fora do site**, por e-mail ou no celular. Hoje só o sininho avisa.
 3. **Página gerada no servidor (SSR).** Melhoraria buscadores e a prévia do link em outras redes.
 4. **Voto em comentário** e publicações salvas.
 5. **Testes de carga.** O desenho foi feito para crescer, mas isso não foi medido.

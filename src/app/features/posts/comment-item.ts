@@ -38,7 +38,7 @@ import { type CommentNode, Comments } from './comments';
     LucideTrash2,
   ],
   template: `
-    <article [class.answered]="comment().replies.length > 0">
+    <article [id]="'comentario-' + comment().id" [class.answered]="comment().replies.length > 0">
       @if (isGone()) {
         <span class="ghost" aria-hidden="true"></span>
         <p class="py-1 text-sm text-soft">
