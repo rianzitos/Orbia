@@ -11,6 +11,7 @@ import { Notice } from '../../shared/notice';
 import { TimeAgo } from '../../shared/time-ago';
 import { Toasts } from '../../shared/toasts';
 import { Communities, type Member } from '../communities/communities';
+import { Voice } from '../voice/voice';
 import { type LogEntry, Moderation, reasonLabel } from './moderation';
 
 const ROLE_NAMES: Record<CommunityRole, string> = {
@@ -19,7 +20,9 @@ const ROLE_NAMES: Record<CommunityRole, string> = {
   member: 'Participante',
 };
 
-const ACTION_NAMES: Record<Exclude<ModerationAction, 'set_role'>, string> = {
+type ContentAction = Exclude<ModerationAction, 'set_role' | 'voice_remove' | 'voice_allow'>;
+
+const ACTION_NAMES: Record<ContentAction, string> = {
   remove: 'removeu',
   restore: 'restaurou',
   dismiss_reports: 'manteve no ar',
@@ -122,6 +125,16 @@ const ACTION_NAMES: Record<Exclude<ModerationAction, 'set_role'>, string> = {
                 @if (entry.content_snapshot) {
                   <blockquote class="excerpt">{{ entry.content_snapshot }}</blockquote>
                 }
+                @if (canAllowVoice(entry)) {
+                  <button
+                    type="button"
+                    class="btn btn-line mt-3"
+                    [disabled]="busy()"
+                    (click)="allowVoice(entry)"
+                  >
+                    Deixar voltar
+                  </button>
+                }
                 @if (canRestore(entry.target_id, entry.id)) {
                   <button
                     type="button"
@@ -203,6 +216,7 @@ const ACTION_NAMES: Record<Exclude<ModerationAction, 'set_role'>, string> = {
 })
 export class ModerationPage {
   private readonly moderation = inject(Moderation);
+  private readonly voice = inject(Voice);
   private readonly session = inject(Session);
   private readonly toasts = inject(Toasts);
   protected readonly communities = inject(Communities);
@@ -265,6 +279,14 @@ export class ModerationPage {
       const role = entry.reason === 'moderator' ? 'moderação' : 'participante';
       return `mudou ${this.memberName(entry.target_id)} para ${role}`;
     }
+    if (entry.action === 'voice_remove' || entry.action === 'voice_allow') {
+      const did = entry.action === 'voice_remove' ? 'tirou' : 'deixou';
+      const what =
+        entry.action === 'voice_remove'
+          ? 'da sala de voz por 24 horas'
+          : 'voltar para a sala de voz';
+      return `${did} ${this.memberName(entry.target_id)} ${what}`;
+    }
     const target = entry.target_type === 'comment' ? 'um comentário' : 'uma publicação';
     return `${ACTION_NAMES[entry.action]} ${target}`;
   }
@@ -273,6 +295,17 @@ export class ModerationPage {
   protected canRestore(targetId: string, entryId: string): boolean {
     const latest = this.log.value()?.find((entry) => entry.target_id === targetId);
     return latest?.id === entryId && latest.action === 'remove';
+  }
+
+  /** Passadas as 24 horas, a pessoa já pode voltar sozinha. */
+  protected canAllowVoice(entry: LogEntry): boolean {
+    const latest = this.log
+      .value()
+      ?.find(
+        ({ target_id, action }) => target_id === entry.target_id && action.startsWith('voice_'),
+      );
+    const age = Date.now() - new Date(entry.created_at).getTime();
+    return latest?.id === entry.id && entry.action === 'voice_remove' && age < 24 * 60 * 60 * 1000;
   }
 
   protected decide(item: QueueItem, action: ModerationAction): Promise<void> {
@@ -291,6 +324,13 @@ export class ModerationPage {
       const type = entry.target_type === 'comment' ? 'comment' : 'post';
       await this.moderation.act({ type, id: entry.target_id }, 'restore');
       this.toasts.ok('Conteúdo restaurado.');
+    });
+  }
+
+  protected allowVoice(entry: LogEntry): Promise<void> {
+    return this.run(async () => {
+      await this.voice.moderate(this.communityId(), entry.target_id, true);
+      this.toasts.ok('A pessoa já pode voltar para a sala.');
     });
   }
 

@@ -46,6 +46,12 @@ Por que as coisas são como são. Cada item diz o que foi escolhido, o motivo e 
 
 **O sininho pergunta de minuto em minuto.** Só com a aba aberta na tela, e também ao voltar para ela. Avisar na hora pediria uma conexão aberta por pessoa, e um minuto de atraso não incomoda ninguém.
 
+**A voz vai direto de um navegador para o outro (WebRTC).** O banco só decide quem entra e entrega os endereços para os navegadores se acharem. Não há servidor de áudio para pagar nem lugar por onde a conversa passe. *O que se perde:* cada pessoa manda a própria voz para todas as outras, então cabem 8. Acima disso, seria preciso um servidor que recebe uma vez e distribui.
+
+**Sem servidor TURN.** Ele repassa o áudio quando duas redes não conseguem se ligar direto, mas cobra pelo que passa, e o projeto é gratuito. *O que se perde:* parte das pessoas em internet de celular, escola ou empresa não vai conseguir falar com todo mundo. Depois de 20 segundos, a sala diz com quem não deu e por quê. Para ligar um TURN, o lugar é `ICE_SERVERS`, em `voice-link.ts`.
+
+**O aviso da sala é na hora, mas vazio.** Aqui um minuto de atraso incomodaria, então ela usa o Realtime do Supabase. O aviso diz só "há novidade", e o navegador busca com `sync_voice()`. Nenhum endereço passa pelo Realtime, e a sala funciona mesmo se um aviso se perder, só que mais devagar. O plano gratuito aceita [200 conexões ao mesmo tempo](https://supabase.com/docs/guides/realtime/limits), e só abre uma quem está numa sala.
+
 **Id criado no navegador.** Tentar de novo depois de uma falha não duplica a publicação.
 
 **`resource()` para carregar e `FeedStore` para o que cresce.** `resource` troca o valor inteiro, e o feed precisa somar páginas.
@@ -86,6 +92,10 @@ Por que as coisas são como são. Cada item diz o que foi escolhido, o motivo e 
 
 **Excluir a conta pede a senha, e quem confere é o banco.** O token de acesso diz quando a senha foi digitada, e `delete_account()` só aceita até dez minutos. Um computador esquecido aberto não basta. *Limite:* as imagens são apagadas pelo navegador, um passo antes, porque o Storage não deixa apagar por SQL.
 
+**Três dias de comunidade para entrar na sala de voz.** Uma conta criada só para atrapalhar não entra. Quem cuida da comunidade não espera, e quem a moderação tira fica 24 horas de fora, mesmo saindo e entrando de novo.
+
+**Na sala, as pessoas podem descobrir o IP umas das outras.** É o preço de a voz ir direto. O site diz isso antes de entrar, com todas as letras, e não em letra miúda.
+
 **Limite de frequência no banco.** Publicar, comentar, denunciar e criar comunidade têm teto por tempo. Não segura um ataque grande; segura o abuso comum.
 
 ## O que ficou de fora
@@ -94,5 +104,6 @@ Em ordem do que faria mais diferença:
 
 1. **Aviso fora do site**, por e-mail ou no celular. Hoje só o sininho avisa.
 2. **Página gerada no servidor (SSR).** Melhoraria buscadores e a prévia do link em outras redes.
-3. **Voto em comentário** e publicações salvas.
-4. **Testes de carga.** O desenho foi feito para crescer, mas isso não foi medido.
+3. **Servidor TURN para a sala de voz**, quando houver quem pague. Ver [Arquitetura](#arquitetura).
+4. **Voto em comentário** e publicações salvas.
+5. **Testes de carga.** O desenho foi feito para crescer, mas isso não foi medido.

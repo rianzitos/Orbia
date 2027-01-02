@@ -22,6 +22,9 @@ export class Session {
 
   private readonly user = signal<User | null>(null);
 
+  /** O token de acesso atual. Só para pedidos que não podem passar pelo supabase-js. */
+  readonly token = signal<string | null>(null);
+
   /** Resolve quando já sabemos se há alguém logado. Os guards esperam por isto. */
   readonly ready: Promise<void>;
 
@@ -49,6 +52,7 @@ export class Session {
     this.ready = new Promise((resolve) => {
       this.db.auth.onAuthStateChange((event, session) => {
         this.user.set(session?.user ?? null);
+        this.token.set(session?.access_token ?? null);
         if (event === 'INITIAL_SESSION') {
           resolve();
         }

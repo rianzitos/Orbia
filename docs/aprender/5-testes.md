@@ -117,7 +117,10 @@ npx playwright test --ui
 2. **O botão "Publicar" não tinha nome no celular.** Lá ele é só um ícone, e faltava o `aria-label`. (Playwright)
 3. **Texto claro demais.** A aba "Recentes" tinha contraste de 2,65, e o mínimo para aquele tamanho é 3. (axe)
 
-Nenhum dos três tinha sido notado olhando a tela.
+4. **Quem não conseguia se ligar na sala de voz nunca ficava sabendo.** Cada nova tentativa zerava a contagem de espera. Apareceu ao proibir um dos navegadores de conectar, para imitar duas redes incompatíveis.
+5. **O anel de quem fala às vezes não acendia.** O medidor escutava 10 milissegundos de cada 100 e perdia sons curtos. O teste da sala falhava de vez em quando, e a saída fácil era rodar de novo. Teste que falha "às vezes" quase sempre está contando alguma coisa. (Playwright)
+
+Nenhum deles tinha sido notado olhando a tela.
 
 ## CI: os testes que rodam sozinhos
 

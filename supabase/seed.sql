@@ -88,8 +88,9 @@ insert into public.communities (slug, name, description, rules, creator_id, crea
    'Para quem tem pouca luz, pouco espaço e muita planta.',
    '', pg_temp.who('lia_prado'), now() - interval '9 days');
 
-insert into public.community_members (community_id, user_id, role)
-select c.id, pg_temp.who(m.handle), m.role::public.community_role
+-- Entraram logo que a comunidade nasceu: a sala de voz só abre depois de 3 dias participando.
+insert into public.community_members (community_id, user_id, role, joined_at)
+select c.id, pg_temp.who(m.handle), m.role::public.community_role, c.created_at + interval '1 day'
 from (values
   ('demo', 'padaria', 'moderator'), ('demo', 'primeiro-emprego-dev', 'member'), ('demo', 'teclados', 'member'),
   ('demo', 'cinema-nacional', 'member'), ('demo', 'jogos-de-sofa', 'member'),

@@ -124,6 +124,12 @@ export const routes: Routes = [
           import('./features/moderation/moderation-page').then((m) => m.ModerationPage),
       },
       {
+        path: 'c/:slug/voz',
+        title: 'Sala de voz',
+        canActivate: [requireAccount],
+        loadComponent: () => import('./features/voice/voice-page').then((m) => m.VoicePage),
+      },
+      {
         path: 'regras',
         title: 'Regras',
         loadComponent: () => import('./features/rules/rules-page').then((m) => m.RulesPage),

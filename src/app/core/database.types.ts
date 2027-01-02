@@ -601,6 +601,8 @@ export type Database = {
       };
       delete_account: { Args: { p_erase_content: boolean }; Returns: undefined };
       delete_comment: { Args: { p_id: string }; Returns: undefined };
+      enter_voice: { Args: { p_community_id: string }; Returns: Json };
+      leave_voice: { Args: { p_seat: number }; Returns: undefined };
       moderate_content: {
         Args: {
           p_action: Database['public']['Enums']['moderation_action_type'];
@@ -608,6 +610,10 @@ export type Database = {
           p_target_id: string;
           p_target_type: Database['public']['Enums']['report_target'];
         };
+        Returns: undefined;
+      };
+      moderate_voice: {
+        Args: { p_allow: boolean; p_community_id: string; p_person_id: string };
         Returns: undefined;
       };
       moderation_queue: {
@@ -726,6 +732,10 @@ export type Database = {
         };
       };
       see_notifications: { Args: { p_until: string }; Returns: undefined };
+      send_voice_signal: {
+        Args: { p_seat: number; p_signal: Json; p_to: number };
+        Returns: undefined;
+      };
       set_member_role: {
         Args: {
           p_community_id: string;
@@ -734,11 +744,14 @@ export type Database = {
         };
         Returns: undefined;
       };
+      sync_voice: { Args: { p_seat: number }; Returns: Json };
       unread_notifications: { Args: Record<PropertyKey, never>; Returns: number };
+      voice_room: { Args: { p_community_id: string }; Returns: Json };
     };
     Enums: {
       community_role: 'owner' | 'moderator' | 'member';
-      moderation_action_type: 'remove' | 'restore' | 'dismiss_reports' | 'set_role';
+      moderation_action_type:
+        'remove' | 'restore' | 'dismiss_reports' | 'set_role' | 'voice_remove' | 'voice_allow';
       post_type: 'text' | 'image' | 'tier_list';
       report_reason: 'spam' | 'harassment' | 'hate' | 'sensitive' | 'off_rules' | 'other';
       report_status: 'open' | 'resolved' | 'dismissed';
@@ -856,7 +869,14 @@ export const Constants = {
   public: {
     Enums: {
       community_role: ['owner', 'moderator', 'member'],
-      moderation_action_type: ['remove', 'restore', 'dismiss_reports', 'set_role'],
+      moderation_action_type: [
+        'remove',
+        'restore',
+        'dismiss_reports',
+        'set_role',
+        'voice_remove',
+        'voice_allow',
+      ],
       post_type: ['text', 'image', 'tier_list'],
       report_reason: ['spam', 'harassment', 'hate', 'sensitive', 'off_rules', 'other'],
       report_status: ['open', 'resolved', 'dismissed'],

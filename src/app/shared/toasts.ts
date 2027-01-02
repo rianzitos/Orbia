@@ -57,7 +57,7 @@ export class Toasts {
     .stack {
       position: fixed;
       z-index: 1100;
-      bottom: max(1.25rem, env(safe-area-inset-bottom));
+      bottom: calc(max(1.25rem, env(safe-area-inset-bottom)) + var(--toast-lift, 0rem));
       right: 1.25rem;
       display: grid;
       justify-items: end;

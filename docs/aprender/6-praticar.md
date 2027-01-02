@@ -77,6 +77,12 @@ Por cursor: "as 12 depois desta". Com número de página, uma publicação nova 
 </details>
 
 <details>
+<summary><strong>Como funciona a sala de voz?</strong></summary>
+
+A voz vai direto entre os navegadores, com WebRTC. O banco confere quem pode entrar e entrega os endereços, uma vez, para eles se acharem. Não custa nada, mas limita a 8 pessoas e falha em algumas redes, porque não há servidor TURN. Saber dizer o que se perdeu vale tanto quanto explicar o que funciona. (Capítulo 4)
+</details>
+
+<details>
 <summary><strong>Qual foi o erro mais difícil?</strong></summary>
 
 O da edição de tier list, em que um `effect` lia um signal sem querer e desfazia o que a pessoa mudava. Conte como apareceu, como foi achado e o que ficou de lição. (Capítulo 2)
@@ -113,9 +119,13 @@ Responda a verdade. Usar ferramenta é normal; o que a entrevista quer saber é 
 | **RLS** | Regra do banco que decide, linha por linha, quem vê e quem muda |
 | **RPC** | Chamar uma função do banco como se fosse um endereço |
 | **Seed** | Dados de exemplo |
+| **Sinalização** | A troca de endereços que dois navegadores fazem antes de se ligar direto |
 | **SPA** | Site de uma página só, que troca o conteúdo sem recarregar |
+| **STUN** | Servidor que diz ao navegador qual é o endereço dele visto de fora |
 | **Token** (de design) | Nome para uma cor, fonte ou espaço, usado no lugar do valor |
 | **Trigger** | Função que o banco dispara sozinho quando algo é escrito |
+| **TURN** | Servidor que repassa o áudio quando duas redes não conseguem se ligar direto |
+| **WebRTC** | O jeito de dois navegadores trocarem voz e vídeo sem servidor no meio |
 | **XSS** | Ataque em que alguém faz o código dele rodar no seu navegador |
 
 Voltar ao [início do guia](README.md)
