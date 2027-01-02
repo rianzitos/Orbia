@@ -60,11 +60,17 @@ Por que as coisas são como são. Cada item diz o que foi escolhido, o motivo e 
 
 ## Interface
 
-**A marca é a estrutura, não um enfeite.** O logo é um anel aberto com um ponto. Dele saem o disco de navegação, o símbolo das comunidades, o anel do voto e a tier list. Trocar o logo de lugar não bastaria para isso parecer outro site.
+**A marca é a estrutura, não um enfeite.** O logo é um anel aberto com um ponto. Dele saem o disco de navegação, o símbolo e o banner das comunidades, o anel do voto e a tier list. Trocar o logo de lugar não bastaria para isso parecer outro site.
 
 **Sem cartões.** O conteúdo se separa por espaço e tipografia. Cartão em volta de tudo faz todo item parecer igual.
 
-**Ciano quer dizer "você".** Aparece no item selecionado do disco, no seu voto e na melhor categoria. Fora do logo, não decora mais nada, para continuar significando algo.
+**Ciano quer dizer "você".** Aparece no item selecionado do disco, no seu voto, no seu ponto do banner e na melhor categoria. Fora do logo, não decora mais nada, para continuar significando algo. Por isso ele não está entre as cores que uma comunidade pode ter.
+
+**Cada comunidade tem uma cor, e ela muda o lugar.** Lá dentro, o disco, o símbolo e o banner ficam dessa cor. O violeta continua sendo o do site: botões, links e o disco fora das comunidades. São oito cores fixas, e não uma escolha livre, porque o texto branco precisa ser legível em todas. Um teste faz essa conta.
+
+**O banner já nasce pronto.** Se dependesse de alguém enviar uma imagem, quase toda comunidade nova teria um retângulo vazio. Sem imagem, ele é um desenho: o símbolo visto de perto e um ponto para cada participante. Quem modera pode trocar por um banner e um ícone próprios. *Limite:* depois de umas 20 pessoas, o desenho fica cheio e para de ganhar pontos.
+
+**No celular, o banner fica dentro do disco.** Um em cima do outro, os dois tomariam metade da tela antes do título. Sobre uma foto, o símbolo e o número de participantes levam a cor da comunidade por trás, para ler bem em cima de qualquer imagem.
 
 **Botões um tom abaixo do violeta da marca.** Branco sobre `#6366f1` dá contraste de 4,46, e o mínimo é 4,5. A cor exata ficou nas áreas grandes.
 
@@ -88,6 +94,8 @@ Por que as coisas são como são. Cada item diz o que foi escolhido, o motivo e 
 
 **Imagens refeitas no navegador.** Ficam leves e perdem os metadados, como a localização. *Limite:* alguém pode enviar um arquivo direto pela API sem passar por isso. O banco ainda limita tipo, tamanho e pasta.
 
+**A imagem da comunidade fica na pasta dela, não na de quem enviou.** O banco confere, a cada envio, se a pessoa modera aquela comunidade. Assim, quem assume a moderação pode trocar o banner antigo, e quem exclui a conta não leva a imagem junto.
+
 **Markdown com lista do que pode.** Ver [capítulo 3](aprender/3-interface.md#segurança-no-texto-dos-outros).
 
 **Excluir a conta pede a senha, e quem confere é o banco.** O token de acesso diz quando a senha foi digitada, e `delete_account()` só aceita até dez minutos. Um computador esquecido aberto não basta. *Limite:* as imagens são apagadas pelo navegador, um passo antes, porque o Storage não deixa apagar por SQL.
@@ -103,7 +111,7 @@ Por que as coisas são como são. Cada item diz o que foi escolhido, o motivo e 
 Em ordem do que faria mais diferença:
 
 1. **Aviso fora do site**, por e-mail ou no celular. Hoje só o sininho avisa.
-2. **Página gerada no servidor (SSR).** Melhoraria buscadores e a prévia do link em outras redes.
+2. **Página gerada no servidor (SSR).** Melhoraria buscadores, e cada publicação teria a própria prévia de link. Hoje ela é uma só para o site inteiro.
 3. **Servidor TURN para a sala de voz**, quando houver quem pague. Ver [Arquitetura](#arquitetura).
 4. **Voto em comentário** e publicações salvas.
 5. **Testes de carga.** O desenho foi feito para crescer, mas isso não foi medido.

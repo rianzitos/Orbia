@@ -91,7 +91,7 @@ O segundo comando mostra seus projetos. Escolha o que acabou de criar.
 npx supabase db push --remote --dry-run
 ```
 
-Devem aparecer dez arquivos. Agora aplique, junto com os dados de exemplo:
+Devem aparecer onze arquivos. Agora aplique, junto com os dados de exemplo:
 
 ```bash
 npx supabase db push --remote --include-seed
@@ -101,7 +101,7 @@ npx supabase db push --remote --include-seed
 npx supabase seed buckets --remote
 ```
 
-O último envia as imagens das publicações de exemplo.
+O último envia as imagens de exemplo.
 
 > `--remote` quer dizer "no projeto da nuvem". Sem ele, o Supabase CLI procura um banco no seu computador.
 
@@ -205,6 +205,8 @@ Em outra hospedagem: o comando de build é `npm run build`, a pasta é `dist/orb
 - **Pausa.** No plano gratuito, o Supabase [pausa projetos](https://supabase.com/pricing) depois de uma semana sem uso. Abra o painel e reative antes de mandar o link para uma vaga.
 - **Regras.** Leia a página `/regras` e veja se concorda com tudo: é você que vai cobrar. O texto está em `src/app/features/rules/rules.ts`. Mudou o sentido de alguma? Atualize a data em `RULES_VERSION`.
 - **Privacidade.** Leia a página `/privacidade` e coloque nela um contato seu.
+- **Seu repositório.** O link "Código no GitHub", no fim das páginas, está em `src/app/layouts/site-footer.ts`. Aponte para o seu.
+- **Prévia do link.** A imagem que aparece ao mandar o site no WhatsApp ou no LinkedIn precisa do endereço completo. Na Vercel, isso é automático; em outra hospedagem, cadastre também `SITE_URL` com `https://` na frente.
 
 ### Fechar as contas de exemplo
 
