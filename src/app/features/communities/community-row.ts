@@ -10,7 +10,13 @@ import { JoinButton } from './join-button';
   selector: 'app-community-row',
   imports: [RouterLink, CommunityGlyph, JoinButton],
   template: `
-    <app-community-glyph class="glyph" [slug]="community().slug" [weight]="2.6" />
+    <app-community-glyph
+      class="glyph"
+      [slug]="community().slug"
+      [color]="community().color"
+      [icon]="community().icon_path"
+      [weight]="2.6"
+    />
     <div class="min-w-0">
       <h2 class="text-lg">
         <a class="hover:text-link" [routerLink]="['/c', community().slug]">{{
@@ -34,7 +40,6 @@ import { JoinButton } from './join-button';
     }
     .glyph {
       width: 3rem;
-      color: var(--link);
     }
     app-join-button {
       grid-column: 2;

@@ -63,7 +63,8 @@ select is((select count(*) from storage.objects)::int, 0, 'não lista nem alcan�
 
 reset role;
 select results_eq($$ select id, file_size_limit, 'image/svg+xml' = any(allowed_mime_types) from storage.buckets order by id $$,
-  $$ values ('avatars', 1048576::bigint, false), ('post-images', 5242880::bigint, false) $$,
+  $$ values ('avatars', 1048576::bigint, false), ('community-images', 2097152::bigint, false),
+            ('post-images', 5242880::bigint, false) $$,
   'buckets limitam tamanho e recusam SVG (que pode carregar script)');
 
 -- Limite de frequência ------------------------------------------------------------------------

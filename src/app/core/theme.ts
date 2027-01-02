@@ -4,6 +4,9 @@ type ThemeName = 'light' | 'dark';
 
 const STORAGE_KEY = 'orbia-theme';
 
+/** A cor da página em cada tema (--page). No celular, ela pinta a barra do navegador. */
+const PAGE_COLOR: Record<ThemeName, string> = { light: '#f9fafb', dark: '#0b0f19' };
+
 /** Tema claro ou escuro. Sem escolha salva, segue o sistema operacional. */
 @Service()
 export class Theme {
@@ -26,6 +29,9 @@ export class Theme {
       const theme = this.chosen();
       if (theme) {
         this.document.documentElement.dataset['theme'] = theme;
+        this.document
+          .querySelectorAll('meta[name="theme-color"]')
+          .forEach((meta) => meta.setAttribute('content', PAGE_COLOR[theme]));
         try {
           localStorage.setItem(STORAGE_KEY, theme);
         } catch {

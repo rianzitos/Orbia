@@ -44,6 +44,10 @@ import { RouterLink } from '@angular/router';
         Quem faz a própria versão da sua tier list leva uma cópia das imagens dela. Se você excluir
         a sua, a versão da outra pessoa continua no ar, sem o link para você.
       </p>
+      <p>
+        O banner e o ícone que você colocar numa comunidade passam a ser dela. Quem modera depois de
+        você pode trocar ou tirar.
+      </p>
 
       <h2>Sala de voz</h2>
       <p>

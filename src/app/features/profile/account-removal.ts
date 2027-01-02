@@ -41,10 +41,12 @@ export class AccountRemoval {
 
     // As imagens vão primeiro: só a própria pessoa tem permissão para apagá-las, e depois ela
     // já não existe. Se algo falhar no meio, a conta continua de pé e dá para tentar de novo.
-    await this.discardAll('avatars');
+    const me = this.session.userId() ?? '';
+    await this.discardAll('avatars', me);
     if (eraseContent) {
-      await this.discardAll('post-images');
+      await this.discardAll('post-images', me);
     }
+    await this.discardOrphanLooks();
     const { error } = await this.db.rpc('delete_account', { p_erase_content: eraseContent });
     if (error) {
       throw toAppError(error);
@@ -53,15 +55,36 @@ export class AccountRemoval {
   }
 
   /**
-   * Apaga tudo o que a pessoa já enviou. Ao contrário de Images.discard, avisa se não
-   * conseguir: é a última chance, porque sem a conta ninguém mais tem permissão para apagar.
+   * O banner e o ícone das comunidades que ficam sem ninguém. Ela volta ao desenho, que não
+   * depende de arquivo nenhum.
    */
-  private async discardAll(bucket: Bucket): Promise<void> {
-    const folder = this.session.userId();
+  private async discardOrphanLooks(): Promise<void> {
+    const orphans = (await this.succession()).filter(({ heir }) => heir === null);
+    if (orphans.length === 0) {
+      return;
+    }
+    const slugs = orphans.map(({ slug }) => slug);
+    const communities = unwrap(
+      await this.db
+        .from('communities')
+        .update({ banner_path: null, icon_path: null })
+        .in('slug', slugs)
+        .select('id'),
+    );
+    for (const { id } of communities) {
+      await this.discardAll('community-images', id);
+    }
+  }
+
+  /**
+   * Apaga a pasta inteira. Ao contrário de Images.discard, avisa se não conseguir: é a última
+   * chance, porque sem a conta ninguém mais tem permissão para apagar.
+   */
+  private async discardAll(bucket: Bucket, folder: string): Promise<void> {
     const files = this.db.storage.from(bucket);
     const problem = 'Não deu para apagar suas imagens. Tente de novo.';
     for (;;) {
-      const { data: found, error } = await files.list(folder ?? '', { limit: 1000 });
+      const { data: found, error } = await files.list(folder, { limit: 1000 });
       if (error) {
         throw storageError(error, problem);
       }

@@ -106,6 +106,26 @@ Cada comunidade precisa de um símbolo, sempre o mesmo, sem guardar nada. A rece
 
 É a técnica por trás dos avatares automáticos do GitHub.
 
+## O banner: um desenho feito de dados
+
+📄 `src/app/shared/community-banner.ts` e `communityScene`, em `orbit-math.ts`
+
+Sem imagem enviada, o banner é um `<svg>` em três camadas:
+
+1. **As faixas.** Círculos com o mesmo centro, do maior para o menor. Só duas cores são declaradas; `color-mix()` calcula os passos entre elas.
+2. **O símbolo.** O mesmo `communityGlyph` do disco, oito vezes maior.
+3. **As pessoas.** Um ponto para cada participante, e o ciano é o seu.
+
+O cuidado está na terceira. Os lugares são sorteados **todos de uma vez**, com o endereço da comunidade como semente, e quem entra ocupa o próximo da fila. Se cada visita sorteasse de novo, ou se o sorteio dependesse do total de pessoas, os pontos pulariam de lugar sempre que alguém entrasse.
+
+Repare também no `(error)` da imagem. Se o arquivo enviado sumir do servidor, o desenho volta no lugar, e ninguém vê um ícone de imagem quebrada.
+
+### Cores que um teste confere
+
+📄 `community-colors.ts` e `community-colors.spec.ts`
+
+Cada comunidade tem uma de oito cores, e o texto branco precisa ser legível em cima de todas. Olhar uma vez não basta: amanhã alguém ajusta um tom. O teste faz a conta de contraste de cada uma e falha se alguma ficar abaixo do mínimo.
+
 ## Tier list em órbita
 
 📄 `layoutOrbit`, no mesmo arquivo
@@ -194,6 +214,7 @@ A defesa é uma lista do que **pode** (parágrafo, negrito, link, lista, tabela)
 2. Crie uma cor `--gold` com versões clara e escura, conte para o Tailwind e use em algum lugar.
 3. Desligue o mouse e monte uma tier list inteira só com o teclado.
 4. Em `orbit-math.ts`, troque os limites de `outerSweep` e veja todos os símbolos mudarem.
+5. Crie uma nona cor de comunidade. Comece pelo banco, com uma migration nova (`alter type ... add value`), rode `npm run db:types` e veja o TypeScript apontar sozinho o que falta. Por que ele sabe?
 
 **Para ir além:** [documentação do Tailwind](https://tailwindcss.com/docs), [Angular CDK](https://material.angular.dev/cdk/categories) e o [guia de padrões ARIA](https://www.w3.org/WAI/ARIA/apg/patterns/).
 

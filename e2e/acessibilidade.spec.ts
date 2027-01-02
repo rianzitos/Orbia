@@ -7,6 +7,7 @@ import { signIn } from './pessoas';
 const PUBLIC_PAGES = {
   feed: '/',
   comunidade: '/c/padaria',
+  'comunidade com foto': '/c/trilhas',
   explorar: '/comunidades',
   'tier list': '/p/20000000-0000-4000-8000-000000000010',
   busca: '/busca?q=pao',
@@ -115,6 +116,8 @@ for (const theme of ['light', 'dark'] as const) {
       await signIn(page, 'demo', '/conta');
       await expectNoProblems(page);
       await page.goto('/c/padaria/moderacao');
+      await expectNoProblems(page);
+      await page.goto('/c/padaria/editar');
       await expectNoProblems(page);
     });
   });

@@ -76,6 +76,69 @@ export function communityGlyph(slug: string): Glyph {
   return { arcs, dot: pointAt(20, 20, 16, outerStart + outerSweep) };
 }
 
+// O banner de cada comunidade -------------------------------------------------------------
+
+/** O quadro do banner. O SVG corta as sobras, então ele serve para qualquer proporção. */
+export const SCENE = { width: 800, height: 200 };
+
+/** As órbitas em volta do símbolo, da mais longe para a mais perto. */
+export const SCENE_ORBITS = [640, 520, 410, 310, 220] as const;
+
+/** Acima disso o banner fica cheio, e quem entra não ganha um ponto novo. */
+const MAX_SEATS = 24;
+const SEAT_MARGIN = 16;
+const SEAT_DISTANCE = { first: 64, last: 22 };
+
+export interface CommunityScene {
+  /** Onde fica o símbolo. Sempre num dos lados, para as órbitas atravessarem o resto. */
+  center: Point;
+  /** O lugar de quem está vendo a página. */
+  mySeat: Point;
+  /** Os lugares das outras pessoas, na ordem em que são ocupados. */
+  seats: Point[];
+}
+
+/**
+ * A comunidade vista de perto: o símbolo dela no centro e as pessoas em volta. Como no símbolo,
+ * o endereço decide tudo. Os lugares saem sempre na mesma ordem, então quando alguém entra
+ * aparece um ponto a mais e nenhum dos outros sai do lugar.
+ */
+export function communityScene(slug: string): CommunityScene {
+  const next = seeded(hash(`banner/${slug}`));
+  const between = (min: number, max: number) => min + next() * (max - min);
+
+  const isOnLeft = next() < 0.5;
+  const center = {
+    x: round(isOnLeft ? between(105, 150) : between(650, 695)),
+    y: round(between(75, 125)),
+  };
+  // Escolhe a altura, e não o ângulo: quase todo ângulo cairia fora do quadro.
+  const seatAt = (radius: number, y: number): Point => {
+    const reach = Math.sqrt(radius ** 2 - (y - center.y) ** 2);
+    return { x: round(center.x + (isOnLeft ? reach : -reach)), y: round(y) };
+  };
+
+  // A órbita do meio e o alto do quadro: o único canto que nenhum tamanho de tela corta.
+  const mySeat = seatAt(SCENE_ORBITS[2], between(45, 105));
+
+  const seats: Point[] = [];
+  for (let draw = 0; draw < 400 && seats.length < MAX_SEATS; draw++) {
+    const radius = SCENE_ORBITS[Math.floor(next() * SCENE_ORBITS.length)];
+    const seat = seatAt(radius, between(SEAT_MARGIN, SCENE.height - SEAT_MARGIN));
+    const isInside = seat.x > SEAT_MARGIN && seat.x < SCENE.width - SEAT_MARGIN;
+    // Os primeiros ficam longe uns dos outros, e o espaço diminui conforme enche. Três pontos
+    // juntos, um em cima do outro, pareceriam um botão de menu.
+    const distance = Math.max(SEAT_DISTANCE.first - 3 * seats.length, SEAT_DISTANCE.last);
+    const isFree = [mySeat, ...seats].every(
+      (taken) => Math.hypot(taken.x - seat.x, taken.y - seat.y) >= distance,
+    );
+    if (isInside && isFree) {
+      seats.push(seat);
+    }
+  }
+  return { center, mySeat, seats };
+}
+
 // Tier list em órbita ------------------------------------------------------------------------
 
 export interface OrbitInput<Item> {

@@ -5,6 +5,7 @@ import { LucideLogOut, LucideMicOff, LucideUser } from '@lucide/angular';
 import type { CommunityRole } from '../../core/models';
 import { Avatar } from '../../shared/avatar';
 import { CommunityGlyph } from '../../shared/community-glyph';
+import type { CommunitySummary } from '../communities/communities';
 import type { VoicePerson } from './voice';
 import type { Speaker } from './voice-call';
 import { canRemove, orbitAngles } from './voice-rules';
@@ -28,7 +29,13 @@ import { canRemove, orbitAngles } from './voice-rules';
   ],
   template: `
     <div class="path"></div>
-    <app-community-glyph class="center" [slug]="slug()" [weight]="2.2" />
+    <app-community-glyph
+      class="center"
+      [slug]="community().slug"
+      [color]="community().color"
+      [icon]="community().icon_path"
+      [weight]="2.2"
+    />
     <ul aria-label="Quem está na sala">
       @for (speaker of speakers(); track speaker.person.seat; let index = $index) {
         <li
@@ -206,7 +213,7 @@ import { canRemove, orbitAngles } from './voice-rules';
   `,
 })
 export class VoiceOrbit {
-  readonly slug = input.required<string>();
+  readonly community = input.required<CommunitySummary>();
   readonly speakers = input.required<readonly Speaker[]>();
   readonly myRole = input<CommunityRole | null>(null);
   readonly removed = output<VoicePerson>();

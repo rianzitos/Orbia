@@ -84,9 +84,12 @@ export type Database = {
       };
       communities: {
         Row: {
+          banner_path: string | null;
+          color: Database['public']['Enums']['community_color'] | null;
           created_at: string;
           creator_id: string | null;
           description: string;
+          icon_path: string | null;
           id: string;
           member_count: number;
           name: string;
@@ -96,9 +99,12 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
+          banner_path?: string | null;
+          color?: Database['public']['Enums']['community_color'] | null;
           created_at?: string;
           creator_id?: string | null;
           description: string;
+          icon_path?: string | null;
           id?: string;
           member_count?: number;
           name: string;
@@ -107,9 +113,12 @@ export type Database = {
           slug: string;
         };
         Update: {
+          banner_path?: string | null;
+          color?: Database['public']['Enums']['community_color'] | null;
           created_at?: string;
           creator_id?: string | null;
           description?: string;
+          icon_path?: string | null;
           id?: string;
           member_count?: number;
           name?: string;
@@ -545,6 +554,8 @@ export type Database = {
           author_username: string | null;
           body: string;
           comment_count: number;
+          community_color: Database['public']['Enums']['community_color'] | null;
+          community_icon_path: string | null;
           community_id: string;
           community_name: string;
           community_slug: string;
@@ -672,9 +683,12 @@ export type Database = {
       search_communities: {
         Args: { p_limit?: number; p_query: string };
         Returns: {
+          banner_path: string | null;
+          color: Database['public']['Enums']['community_color'] | null;
           created_at: string;
           creator_id: string | null;
           description: string;
+          icon_path: string | null;
           id: string;
           member_count: number;
           name: string;
@@ -698,6 +712,8 @@ export type Database = {
           author_username: string | null;
           body: string;
           comment_count: number;
+          community_color: Database['public']['Enums']['community_color'] | null;
+          community_icon_path: string | null;
           community_id: string;
           community_name: string;
           community_slug: string;
@@ -749,6 +765,7 @@ export type Database = {
       voice_room: { Args: { p_community_id: string }; Returns: Json };
     };
     Enums: {
+      community_color: 'red' | 'orange' | 'yellow' | 'green' | 'teal' | 'blue' | 'violet' | 'pink';
       community_role: 'owner' | 'moderator' | 'member';
       moderation_action_type:
         'remove' | 'restore' | 'dismiss_reports' | 'set_role' | 'voice_remove' | 'voice_allow';
@@ -868,6 +885,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
+      community_color: ['red', 'orange', 'yellow', 'green', 'teal', 'blue', 'violet', 'pink'],
       community_role: ['owner', 'moderator', 'member'],
       moderation_action_type: [
         'remove',

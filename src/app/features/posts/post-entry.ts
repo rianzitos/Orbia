@@ -32,7 +32,11 @@ import { VoteRing } from './vote-ring';
         <p class="meta">
           @if (showCommunity()) {
             <a class="community" [routerLink]="['/c', post().community_slug]">
-              <app-community-glyph [slug]="post().community_slug" />{{ post().community_name }}
+              <app-community-glyph
+                [slug]="post().community_slug"
+                [color]="post().community_color"
+                [icon]="post().community_icon_path"
+              />{{ post().community_name }}
             </a>
           }
           <span>

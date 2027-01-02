@@ -66,8 +66,8 @@ const SORT_COLUMN = {
 const FEED_COLUMNS =
   'id, type, title, excerpt, is_truncated, image_path, image_width, image_height, image_alt, ' +
   'up_count, down_count, score, comment_count, hot_rank, created_at, updated_at, removed_at, ' +
-  'deleted_at, community_id, community_slug, community_name, author_id, author_username, author_name, ' +
-  'author_avatar_path, my_vote, in_my_orbit, tiers, origin';
+  'deleted_at, community_id, community_slug, community_name, community_color, community_icon_path, ' +
+  'author_id, author_username, author_name, author_avatar_path, my_vote, in_my_orbit, tiers, origin';
 
 @Service()
 export class Posts {

@@ -11,7 +11,7 @@
 
 create temp table seed_people (n int primary key, handle text, shown text, bio text);
 insert into seed_people values
-  (1, 'demo',       'Conta demo',     'Conta de demonstração do ORBIA. Fique à vontade para mexer em tudo.'),
+  (1, 'demo',       'Conta demo',     'Conta de demonstração da ORBIA. Fique à vontade para mexer em tudo.'),
   (2, 'helena',     'Helena Matos',   'Dev front-end em Campinas. Escrevo sobre começar na área sem enlouquecer.'),
   (3, 'tiago',      'Tiago Luz',      'Conserto computador que todo mundo já desistiu.'),
   (4, 'bruna_kato', 'Bruna Kato',     'Perco no videogame com dignidade.'),
@@ -50,43 +50,48 @@ as $$ select id from public.profiles where username = handle $$;
 
 -- Comunidades ----------------------------------------------------------------------------------
 
-insert into public.communities (slug, name, description, rules, creator_id, created_at) values
-  ('primeiro-emprego-dev', 'Primeiro emprego dev',
+insert into public.communities (id, color, slug, name, description, rules, creator_id, created_at) values
+  ('40000000-0000-4000-8000-000000000001', 'blue', 'primeiro-emprego-dev', 'Primeiro emprego dev',
    'Portfólio, entrevista, teste técnico e aquele silêncio depois do "entraremos em contato". Para quem está tentando a primeira vaga.',
    E'- Vaga só com faixa salarial na publicação.\n- Mostre o código, não só o print.\n- Crítica vai no projeto, nunca na pessoa.',
    pg_temp.who('helena'), now() - interval '58 days'),
-  ('padaria', 'Padaria de bairro',
+  ('40000000-0000-4000-8000-000000000002', 'orange', 'padaria', 'Padaria de bairro',
    'Pão, fila, balcão e a eterna discussão sobre o ponto certo do pão na chapa.',
    E'- Diga a cidade: pão francês muda de nome a cada 300 km.\n- Sem propaganda da própria padaria mais de uma vez por mês.',
    pg_temp.who('otavio'), now() - interval '55 days'),
-  ('teclados', 'Teclados mecânicos',
+  ('40000000-0000-4000-8000-000000000003', 'pink', 'teclados', 'Teclados mecânicos',
    'Layouts, switches, keycaps e solda torta. Traga seu teclado, saia com três.',
    E'- Foto de teclado pede a lista de peças.\n- Compra e venda só no tópico fixo.',
    pg_temp.who('tiago'), now() - interval '50 days'),
-  ('cinema-nacional', 'Cinema nacional',
+  ('40000000-0000-4000-8000-000000000004', 'red', 'cinema-nacional', 'Cinema nacional',
    'Filme brasileiro de qualquer década: indicação, discussão e onde assistir sem dor de cabeça.',
    E'- Avise antes de contar o final.\n- Link pirata é removido.',
    pg_temp.who('yasmin'), now() - interval '47 days'),
-  ('varzea', 'Futebol de várzea',
+  ('40000000-0000-4000-8000-000000000005', 'yellow', 'varzea', 'Futebol de várzea',
    'Terrão, juiz sem apito e o melhor lateral que você nunca viu na TV.',
    E'- Rivalidade sim, ofensa não.\n- Convite para jogo precisa de local e horário.',
    pg_temp.who('davi_ramos'), now() - interval '40 days'),
-  ('jogos-de-sofa', 'Jogos de sofá',
+  ('40000000-0000-4000-8000-000000000006', 'violet', 'jogos-de-sofa', 'Jogos de sofá',
    'Multiplayer no mesmo sofá, do jeito que a amizade termina.',
    '', pg_temp.who('bruna_kato'), now() - interval '36 days'),
-  ('trilhas', 'Trilha e mochila',
+  ('40000000-0000-4000-8000-000000000007', 'teal', 'trilhas', 'Trilha e mochila',
    'Roteiros, equipamento e relato honesto: quanto doeu e se valeu.',
    E'- Relato de trilha pede distância, desnível e data.\n- Lixo volta com você.',
    pg_temp.who('lia_prado'), now() - interval '30 days'),
-  ('linux-velho', 'Linux em PC velho',
+  ('40000000-0000-4000-8000-000000000008', 'blue', 'linux-velho', 'Linux em PC velho',
    'Notebook de 2009 ainda é computador. Distros leves, gambiarras e ressurreições.',
    '', pg_temp.who('tiago'), now() - interval '24 days'),
-  ('cafe-coado', 'Café coado',
+  ('40000000-0000-4000-8000-000000000009', 'orange', 'cafe-coado', 'Café coado',
    'Moagem, água, filtro e paciência. Expresso é bem-vindo, mas senta no fundo.',
    '', pg_temp.who('otavio'), now() - interval '18 days'),
-  ('plantas', 'Planta de apartamento',
+  ('40000000-0000-4000-8000-000000000010', 'green', 'plantas', 'Planta de apartamento',
    'Para quem tem pouca luz, pouco espaço e muita planta.',
    '', pg_temp.who('lia_prado'), now() - interval '9 days');
+
+-- Duas mostram imagens próprias; as outras ficam com o desenho que o site faz. Os arquivos estão
+-- em supabase/seed-community-images e sobem com `supabase seed buckets`.
+update public.communities set banner_path = id || '/serra.webp' where slug = 'trilhas';
+update public.communities set icon_path = id || '/xicara.webp' where slug = 'cafe-coado';
 
 -- Entraram logo que a comunidade nasceu: a sala de voz só abre depois de 3 dias participando.
 insert into public.community_members (community_id, user_id, role, joined_at)

@@ -1,9 +1,11 @@
-import { Component, DestroyRef, computed, effect, inject, input, resource } from '@angular/core';
+import { Component, computed, effect, inject, input, resource } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { LucideSettings, LucideShield } from '@lucide/angular';
 import { toAppError } from '../../core/errors';
+import { Images } from '../../core/images';
 import { PageTitle } from '../../core/page-title';
 import { OrbitContext } from '../../layouts/orbit-context';
+import { CommunityBanner } from '../../shared/community-banner';
 import { monthOf } from '../../shared/format';
 import { Loader } from '../../shared/loader';
 import { MarkdownText } from '../../shared/markdown-text';
@@ -19,6 +21,7 @@ import { JoinButton } from './join-button';
   selector: 'app-community-page',
   imports: [
     RouterLink,
+    CommunityBanner,
     JoinButton,
     FeedList,
     SortTabs,
@@ -41,6 +44,15 @@ import { JoinButton } from './join-button';
       </app-notice>
     } @else if (community.value(); as data) {
       <header>
+        <!-- Em telas menores o banner aparece dentro do disco: ver orbit-layout.ts. -->
+        <app-community-banner
+          class="banner"
+          [slug]="data.slug"
+          [color]="data.color"
+          [image]="data.banner_path && images.url('community-images', data.banner_path)"
+          [members]="data.member_count"
+          [mine]="communities.roleIn(data.id) !== null"
+        />
         <h1 class="text-2xl sm:text-3xl">{{ data.name }}</h1>
         <p class="mt-3 max-w-prose text-lg text-soft">{{ data.description }}</p>
 
@@ -90,6 +102,17 @@ import { JoinButton } from './join-button';
     }
   `,
   styles: `
+    .banner {
+      display: none;
+      aspect-ratio: 4 / 1;
+      margin-bottom: 1.75rem;
+      border-radius: 6px;
+    }
+    @media (min-width: 68rem) {
+      .banner {
+        display: block;
+      }
+    }
     summary {
       width: fit-content;
       font-weight: 600;
@@ -101,6 +124,7 @@ import { JoinButton } from './join-button';
 })
 export class CommunityPage {
   protected readonly communities = inject(Communities);
+  protected readonly images = inject(Images);
   private readonly context = inject(OrbitContext);
   private readonly title = inject(PageTitle);
 
@@ -128,13 +152,17 @@ export class CommunityPage {
 
   constructor() {
     effect(() => {
-      if (this.community.hasValue()) {
-        const community = this.community.value();
+      // Enquanto carrega, o que já se sabe basta para o disco girar na hora.
+      const community = this.community.hasValue()
+        ? this.community.value()
+        : this.communities.known(this.slug());
+      if (community) {
         this.context.current.set(community);
         this.title.set(community.name);
+      } else if (this.community.error()) {
+        this.context.current.set(null);
       }
     });
-    inject(DestroyRef).onDestroy(() => this.context.current.set(null));
   }
 
   protected adjustMembers(delta: number): void {

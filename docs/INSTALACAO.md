@@ -91,7 +91,7 @@ O segundo comando mostra seus projetos. Escolha o que acabou de criar.
 npx supabase db push --remote --dry-run
 ```
 
-Devem aparecer dez arquivos. Agora aplique, junto com os dados de exemplo:
+Devem aparecer onze arquivos. Agora aplique, junto com os dados de exemplo:
 
 ```bash
 npx supabase db push --remote --include-seed
@@ -101,7 +101,7 @@ npx supabase db push --remote --include-seed
 npx supabase seed buckets --remote
 ```
 
-O último envia as imagens das publicações de exemplo.
+O último envia as imagens de exemplo.
 
 > `--remote` quer dizer "no projeto da nuvem". Sem ele, o Supabase CLI procura um banco no seu computador.
 
@@ -205,16 +205,29 @@ Em outra hospedagem: o comando de build é `npm run build`, a pasta é `dist/orb
 - **Pausa.** No plano gratuito, o Supabase [pausa projetos](https://supabase.com/pricing) depois de uma semana sem uso. Abra o painel e reative antes de mandar o link para uma vaga.
 - **Regras.** Leia a página `/regras` e veja se concorda com tudo: é você que vai cobrar. O texto está em `src/app/features/rules/rules.ts`. Mudou o sentido de alguma? Atualize a data em `RULES_VERSION`.
 - **Privacidade.** Leia a página `/privacidade` e coloque nela um contato seu.
+- **Seu repositório.** O link "Código no GitHub", no fim das páginas, está em `src/app/layouts/site-footer.ts`. Aponte para o seu.
+- **Prévia do link.** A imagem que aparece ao mandar o site no WhatsApp ou no LinkedIn precisa do endereço completo. Na Vercel, isso é automático; em outra hospedagem, cadastre também `SITE_URL` com `https://` na frente.
 
 ### Fechar as contas de exemplo
 
 As publicações de exemplo deixam o site com cara de habitado, mas a senha delas está neste repositório. No painel do Supabase, em **SQL Editor**:
 
 ```sql
-update auth.users set encrypted_password = '' where email like '%@orbia.dev';
+update auth.users set encrypted_password = '', banned_until = '2100-01-01' where email like '%@orbia.dev';
 ```
 
-As publicações continuam lá e ninguém mais entra nessas contas. Crie a sua pelo site.
+As publicações continuam lá e ninguém mais entra nessas contas, nem pedindo para recuperar a senha.
+
+Crie a sua conta pelo site. As comunidades de exemplo ficaram sem ninguém para cuidar delas, então passe a moderação para você, trocando `seu_usuario`:
+
+```sql
+insert into public.community_members (community_id, user_id, role)
+select c.id, p.id, 'moderator'
+from public.communities c, public.profiles p
+where p.username = 'seu_usuario'
+  and c.creator_id in (select id from auth.users where email like '%@orbia.dev')
+on conflict (community_id, user_id) do update set role = 'moderator' where community_members.role = 'member';
+```
 
 ## 7. Quando algo dá errado
 

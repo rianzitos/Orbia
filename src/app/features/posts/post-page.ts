@@ -1,4 +1,4 @@
-import { Component, DestroyRef, computed, effect, inject, input, resource } from '@angular/core';
+import { Component, computed, effect, inject, input, resource } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { LucideCopyPlus, LucideShare2 } from '@lucide/angular';
 import { toAppError } from '../../core/errors';
@@ -64,9 +64,12 @@ import { VoteRing } from './vote-ring';
             class="inline-flex items-center gap-2 font-bold text-ink hover:underline"
             [routerLink]="['/c', data.community_slug]"
           >
-            <app-community-glyph class="!w-5" [slug]="data.community_slug" />{{
-              data.community_name
-            }}
+            <app-community-glyph
+              class="!w-5"
+              [slug]="data.community_slug"
+              [color]="data.community_color"
+              [icon]="data.community_icon_path"
+            />{{ data.community_name }}
           </a>
           <span>
             <app-author-name [username]="data.author_username" [name]="data.author_name" />,
@@ -131,7 +134,9 @@ import { VoteRing } from './vote-ring';
           <app-vote-ring [post]="data" />
           <div class="flex items-center">
             <button type="button" class="btn btn-bare" (click)="sharing.share(data)">
-              <svg lucideShare2 aria-hidden="true"></svg> Compartilhar
+              <svg lucideShare2 aria-hidden="true"></svg>
+              <!-- Nos celulares mais estreitos só cabe o desenho. -->
+              <span class="max-[22.5rem]:sr-only">Compartilhar</span>
             </button>
             <app-post-menu [post]="data" (removed)="leave(data.community_slug)" />
           </div>
@@ -173,7 +178,8 @@ export class PostPage {
   // Encadeado: só começa quando a publicação chega e diz qual é a comunidade.
   private readonly community = resource({
     params: () => (this.post.hasValue() ? this.post.value().community_slug : undefined),
-    loader: ({ params: slug }) => this.communities.bySlug(slug),
+    loader: async ({ params: slug }) =>
+      this.communities.known(slug) ?? this.communities.bySlug(slug),
   });
 
   constructor() {
@@ -185,9 +191,10 @@ export class PostPage {
     effect(() => {
       if (this.community.hasValue()) {
         this.context.current.set(this.community.value());
+      } else if (this.post.error()) {
+        this.context.current.set(null);
       }
     });
-    inject(DestroyRef).onDestroy(() => this.context.current.set(null));
   }
 
   protected leave(slug: string): void {

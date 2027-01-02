@@ -4,7 +4,7 @@ import type { TierItem } from './models';
 import { Session } from './session';
 import { SUPABASE } from './supabase';
 
-export type Bucket = 'post-images' | 'avatars';
+export type Bucket = 'post-images' | 'avatars' | 'community-images';
 
 export const ACCEPTED_IMAGES = ['image/jpeg', 'image/png', 'image/webp'];
 export const MAX_ORIGINAL_BYTES = 15 * 1024 * 1024;
@@ -38,6 +38,13 @@ const POST_SIDES: Sides = { full: 1600, small: 720 };
 const ITEM_SIDES: Sides = { full: 960, small: 480 };
 const AVATAR_SIDE = 320;
 
+/** As imagens de uma comunidade: a proporção (largura dividida pela altura) e o maior lado. */
+const COMMUNITY_SHAPES = {
+  banner: { ratio: 3, side: 1600 },
+  icon: { ratio: 1, side: 320 },
+};
+export type CommunityImage = keyof typeof COMMUNITY_SHAPES;
+
 /** Prepara, envia e localiza imagens. */
 @Service()
 export class Images {
@@ -62,10 +69,26 @@ export class Images {
 
   async uploadAvatar(file: File): Promise<string> {
     const source = await decode(file);
-    const image = await render(source, AVATAR_SIDE, 'square');
+    const image = await render(source, AVATAR_SIDE, 1);
     source.close();
     const path = this.newPath(extensionOf(image.blob.type));
     await this.put('avatars', path, image.blob);
+    return path;
+  }
+
+  /** Recorta e reduz o banner ou o ícone de uma comunidade, sem enviar. Já serve de prévia. */
+  async prepareCommunityImage(file: File, kind: CommunityImage): Promise<Blob> {
+    const { ratio, side } = COMMUNITY_SHAPES[kind];
+    const source = await decode(file);
+    const image = await render(source, side, ratio);
+    source.close();
+    return image.blob;
+  }
+
+  /** Vai para a pasta da comunidade, e não a de quem envia: outra pessoa pode cuidar dela depois. */
+  async uploadCommunityImage(communityId: string, image: Blob): Promise<string> {
+    const path = this.newPath(extensionOf(image.type), communityId);
+    await this.put('community-images', path, image);
     return path;
   }
 
@@ -112,8 +135,8 @@ export class Images {
     }
   }
 
-  private newPath(extension: string): string {
-    return `${this.session.userId()}/${crypto.randomUUID()}.${extension}`;
+  private newPath(extension: string, folder = this.session.userId()): string {
+    return `${folder}/${crypto.randomUUID()}.${extension}`;
   }
 
   private async put(bucket: Bucket, path: string, blob: Blob): Promise<void> {
@@ -162,6 +185,13 @@ export function fitWithin(width: number, height: number, maxSide: number) {
   };
 }
 
+/** A maior área central com a proporção pedida. */
+export function cropTo(width: number, height: number, ratio: number) {
+  const w = Math.min(width, height * ratio);
+  const h = Math.min(height, width / ratio);
+  return { x: (width - w) / 2, y: (height - h) / 2, w, h };
+}
+
 async function prepare(file: File, sides: Sides): Promise<PreparedImage> {
   const source = await decode(file);
   try {
@@ -191,12 +221,12 @@ async function decode(file: File): Promise<ImageBitmap> {
 
 // Redesenhar num canvas reduz o peso e, de quebra, descarta os metadados da foto,
 // que podem incluir o endereço de onde ela foi tirada.
-async function render(source: ImageBitmap, maxSide: number, crop?: 'square'): Promise<Drawing> {
-  const side = Math.min(source.width, source.height);
-  const area =
-    crop === 'square'
-      ? { x: (source.width - side) / 2, y: (source.height - side) / 2, w: side, h: side }
-      : { x: 0, y: 0, w: source.width, h: source.height };
+async function render(
+  source: ImageBitmap,
+  maxSide: number,
+  ratio = source.width / source.height,
+): Promise<Drawing> {
+  const area = cropTo(source.width, source.height, ratio);
   const { width, height } = fitWithin(area.w, area.h, maxSide);
 
   const canvas = document.createElement('canvas');

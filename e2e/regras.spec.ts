@@ -63,3 +63,17 @@ test('as regras ficam a um clique de quem participa', async ({ page }) => {
   // Quem já tem conta não recebe convite para criar outra.
   await expect(page.getByRole('main').getByRole('link', { name: 'Criar conta' })).toHaveCount(0);
 });
+
+test('quem só está visitando acha as regras, a privacidade e o código', async ({ page }) => {
+  await page.goto('/comunidades');
+  const about = page.getByRole('navigation', { name: 'Sobre a ORBIA' });
+  await expect(about.getByRole('link', { name: 'Código no GitHub' })).toHaveAttribute(
+    'href',
+    /^https:\/\/github\.com\//,
+  );
+  await about.getByRole('link', { name: 'O que guardamos sobre você' }).click();
+  await expect(page).toHaveURL('/privacidade');
+  await page.goBack();
+  await about.getByRole('link', { name: 'Regras' }).click();
+  await expect(page).toHaveURL('/regras');
+});

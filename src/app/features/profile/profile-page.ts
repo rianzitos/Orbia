@@ -3,6 +3,7 @@ import { RouterLink } from '@angular/router';
 import { toAppError } from '../../core/errors';
 import { PageTitle } from '../../core/page-title';
 import { Session } from '../../core/session';
+import { OrbitContext } from '../../layouts/orbit-context';
 import { Avatar } from '../../shared/avatar';
 import { monthOf } from '../../shared/format';
 import { Loader } from '../../shared/loader';
@@ -89,6 +90,7 @@ export class ProfilePage {
   }));
 
   constructor() {
+    inject(OrbitContext).current.set(null);
     effect(() => {
       const person = this.person();
       if (person) {

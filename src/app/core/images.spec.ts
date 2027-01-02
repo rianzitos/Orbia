@@ -1,4 +1,4 @@
-import { fitWithin, imageProblem, smallPath } from './images';
+import { cropTo, fitWithin, imageProblem, smallPath } from './images';
 
 describe('imageProblem', () => {
   it('aceita os formatos combinados', () => {
@@ -19,6 +19,20 @@ describe('fitWithin', () => {
 
   it('não amplia imagem pequena', () => {
     expect(fitWithin(300, 200, 1600)).toEqual({ width: 300, height: 200 });
+  });
+});
+
+describe('cropTo', () => {
+  it('tira as sobras de cima e de baixo de uma imagem alta', () => {
+    expect(cropTo(1200, 900, 3)).toEqual({ x: 0, y: 250, w: 1200, h: 400 });
+  });
+
+  it('tira as sobras dos lados de uma imagem larga', () => {
+    expect(cropTo(1200, 900, 1)).toEqual({ x: 150, y: 0, w: 900, h: 900 });
+  });
+
+  it('não mexe no que já tem a proporção certa', () => {
+    expect(cropTo(900, 300, 3)).toEqual({ x: 0, y: 0, w: 900, h: 300 });
   });
 });
 

@@ -6,6 +6,7 @@ import { Session } from '../../core/session';
 import { DELETED_PERSON } from '../../shared/author-name';
 import { CommunityGlyph } from '../../shared/community-glyph';
 import { Toasts } from '../../shared/toasts';
+import { Communities } from '../communities/communities';
 import { AccountRemoval } from './account-removal';
 
 @Component({
@@ -51,7 +52,12 @@ import { AccountRemoval } from './account-removal';
             <ul class="mt-3 grid gap-4">
               @for (community of succession.value(); track community.slug) {
                 <li class="flex gap-3">
-                  <app-community-glyph [slug]="community.slug" />
+                  @let known = communities.known(community.slug);
+                  <app-community-glyph
+                    [slug]="community.slug"
+                    [color]="known?.color ?? null"
+                    [icon]="known?.icon_path ?? null"
+                  />
                   <p class="min-w-0 [overflow-wrap:anywhere]">
                     <strong>{{ community.name }}</strong>
                     @if (community.heir) {
@@ -118,6 +124,7 @@ import { AccountRemoval } from './account-removal';
 })
 export class DeleteAccountPage {
   private readonly removal = inject(AccountRemoval);
+  protected readonly communities = inject(Communities);
   private readonly session = inject(Session);
   private readonly router = inject(Router);
   private readonly toasts = inject(Toasts);

@@ -7,13 +7,19 @@
 
 <p align="center">Comunidades, conversas e tier lists. Encontre a sua órbita.</p>
 
-![Página da comunidade Padaria de bairro: um disco violeta à esquerda com as comunidades presas ao aro e, à direita, uma tier list desenhada em órbitas](docs/imagens/comunidade.webp)
+<p align="center"><strong><a href="https://orbia-six.vercel.app">Abrir o site</a></strong></p>
+
+![Página da comunidade Padaria de bairro: um disco laranja à esquerda com as comunidades presas ao aro e, à direita, o banner da mesma cor, o nome da comunidade e uma tier list desenhada em órbitas](docs/imagens/comunidade.webp)
 
 A ORBIA é uma plataforma open source de comunidades. Dá para criar e participar de comunidades, publicar texto, imagem ou tier list, votar, comentar, conversar por voz e moderar.
 
 ## O que tem de diferente
 
 **A navegação é um disco.** As comunidades ficam presas ao aro e ele gira até a que você escolhe: com clique, arraste, roda do mouse ou setas do teclado. No celular, o disco desce do topo da tela.
+
+**Cada comunidade tem a própria cara.** O símbolo, a cor e o banner são desenhados por código a partir do endereço dela, então nenhuma nasce sem graça. No banner, cada ponto é um participante, e o ciano é você. Quem modera pode escolher outra cor e colocar um banner e um ícone próprios.
+
+![Quatro comunidades com banners diferentes: um rosa, uma paisagem de montanhas, um verde e um azul](docs/imagens/comunidades.webp)
 
 **Tier list vira órbita.** Em vez da tabela de sempre, a melhor categoria fica perto do centro e a pior, longe. Quem prefere a tabela troca para "Faixas" com um clique. Os itens podem ser só imagens, e dá para baixar a lista pronta para mandar no grupo. Discordou de alguém? "Fazer a minha versão" leva os mesmos itens para você classificar do seu jeito.
 
@@ -27,16 +33,15 @@ A ORBIA é uma plataforma open source de comunidades. Dá para criar e participa
 
 ![Sala de voz: sete pessoas em volta do símbolo da comunidade, com um anel aceso em quem está falando](docs/imagens/sala-de-voz.webp)
 
-**Cada comunidade tem um símbolo próprio**, desenhado por código a partir do endereço dela. Nada para enviar e nenhuma imagem para guardar.
-
 **As regras também giram.** Cada regra do site fica presa ao mesmo disco, com um desenho próprio, e ele acompanha a leitura.
 
 ![Página de regras: o disco violeta à esquerda com as regras presas ao aro e, à direita, a regra que está sendo lida, com exemplos do que pode e do que não pode](docs/imagens/regras.webp)
 
 <p align="center">
-  <img src="docs/imagens/celular-feed.webp" width="30%" alt="Feed no celular, com o disco no topo">
-  <img src="docs/imagens/celular-tier.webp" width="30%" alt="Tier list no celular, em faixas, no tema escuro">
-  <img src="docs/imagens/celular-explorar.webp" width="30%" alt="Lista de comunidades no celular">
+  <img src="docs/imagens/celular-feed.webp" width="23%" alt="Feed no celular, com o disco no topo">
+  <img src="docs/imagens/celular-comunidade.webp" width="23%" alt="Comunidade no celular, com o banner dentro do disco">
+  <img src="docs/imagens/celular-tier.webp" width="23%" alt="Tier list no celular, em faixas, no tema escuro">
+  <img src="docs/imagens/celular-explorar.webp" width="23%" alt="Lista de comunidades no celular, cada uma com o símbolo na própria cor">
 </p>
 
 ## Tecnologias
@@ -75,7 +80,7 @@ Falta criar o banco e preencher o `.env`. O passo a passo, do computador zerado 
 ```
 src/app/
   core/          sessão, conexão com o Supabase, erros, imagens, tipos do banco
-  shared/        peças sem regra de negócio: avatar, símbolo, avisos, geometria das órbitas
+  shared/        peças sem regra de negócio: avatar, símbolo, banner, avisos, geometria das órbitas
   layouts/       o disco, o cabeçalho e os dois formatos de página
   features/      uma pasta por assunto: feed, posts, tier-lists, communities, moderation...
 supabase/

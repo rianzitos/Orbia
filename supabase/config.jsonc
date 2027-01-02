@@ -37,14 +37,20 @@
   "storage": {
     "enabled": true,
     "file_size_limit": "5MiB",
-    // Os buckets e as regras de acesso nascem na migration. Aqui entram só as imagens das
-    // publicações de exemplo, que `npm run db:start` envia depois de criar o banco.
+    // Os buckets e as regras de acesso nascem na migration. Aqui entram só as imagens de
+    // exemplo, que `npm run db:start` envia depois de criar o banco.
     "buckets": {
       "post-images": {
         "public": true,
         "file_size_limit": "5MiB",
         "allowed_mime_types": ["image/jpeg", "image/png", "image/webp"],
         "objects_path": "./seed-images"
+      },
+      "community-images": {
+        "public": true,
+        "file_size_limit": "2MiB",
+        "allowed_mime_types": ["image/webp", "image/jpeg", "image/png"],
+        "objects_path": "./seed-community-images"
       }
     }
   },

@@ -21,6 +21,8 @@ Uma migration é um arquivo SQL que leva o banco de um estado ao seguinte. O his
 | `20270102000100_notifications` | O que aconteceu com o que é meu? |
 | `20270102000200_delete_account` | O que fica quando alguém vai embora? |
 | `20270102000300_voice_room` | Quem entra na sala de voz, e como dois navegadores se acham? |
+| `20270102000400_missing_profiles` | E se a conta existir, mas o perfil não? |
+| `20270102000500_community_look` | Que cor e que imagens tem uma comunidade, e quem pode mudar? |
 
 Depois de aplicada, uma migration não se edita. Mudou de ideia? Migration nova. A `tier_list_versions` é um exemplo: ela acrescenta uma coluna, refaz a view do feed e troca uma função, sem tocar nos arquivos de cima.
 
@@ -171,6 +173,8 @@ Não esqueça do `security_invoker`. Sem ele, a view roda com os poderes do dono
 📄 `0500_storage.sql`
 
 Cada pessoa só escreve na pasta com o próprio id: `<id>/<nome>.webp`. A política compara o começo do caminho com `auth.uid()`.
+
+A exceção são o banner e o ícone das comunidades, em `20270102000500_community_look.sql`. Ali a pasta tem o id **da comunidade**, e a política pergunta se quem está enviando modera. Se a pasta fosse da pessoa, quem assumisse a moderação não conseguiria trocar um banner antigo.
 
 Antes de enviar, `core/images.ts` redesenha a foto em um `<canvas>`. Ela fica menor, e os dados escondidos (inclusive a localização) somem no caminho.
 
