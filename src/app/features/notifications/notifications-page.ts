@@ -136,7 +136,6 @@ import { type Notification, Notifications } from './notifications';
       height: 1.25rem;
     }
     .when {
-      margin-left: 0.25rem;
       font-size: var(--text-sm);
       color: var(--soft);
       white-space: nowrap;

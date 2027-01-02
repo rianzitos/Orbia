@@ -134,7 +134,9 @@ import { VoteRing } from './vote-ring';
           <app-vote-ring [post]="data" />
           <div class="flex items-center">
             <button type="button" class="btn btn-bare" (click)="sharing.share(data)">
-              <svg lucideShare2 aria-hidden="true"></svg> Compartilhar
+              <svg lucideShare2 aria-hidden="true"></svg>
+              <!-- Nos celulares mais estreitos só cabe o desenho. -->
+              <span class="max-[22.5rem]:sr-only">Compartilhar</span>
             </button>
             <app-post-menu [post]="data" (removed)="leave(data.community_slug)" />
           </div>

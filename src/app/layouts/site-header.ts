@@ -227,6 +227,18 @@ import { OrbitContext } from './orbit-context';
         display: none;
       }
     }
+    /* Nos celulares mais estreitos, "Buscar" só cabe inteiro com menos respiro. */
+    @media (max-width: 22.49rem) {
+      form svg {
+        left: 0.625rem;
+      }
+      form input {
+        padding: 0 0.375rem 0 2.125rem;
+      }
+      form input::-webkit-search-cancel-button {
+        display: none;
+      }
+    }
     @media (min-width: 40rem) {
       .word {
         display: block;

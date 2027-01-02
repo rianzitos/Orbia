@@ -65,8 +65,12 @@ export type Stop = Pick<Rule, 'id' | 'label' | 'mark'>;
         width: 7.5rem;
       }
     }
-    /* Janela baixa: o disco encolhe e o título precisa caber nele em duas linhas. */
+    /* Janela baixa: o disco encolhe e o título precisa caber nele em duas linhas. Os nomes das
+       regras são curtos, então dá para juntar mais os símbolos, e o último não sai da tela. */
     @media (min-width: 68rem) and (max-height: 50rem) {
+      :host {
+        --turn: 9deg;
+      }
       h1 {
         font-size: 1.75rem;
       }
