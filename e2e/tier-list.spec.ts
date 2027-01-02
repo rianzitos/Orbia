@@ -69,7 +69,9 @@ test('monta só com imagens: o nome fica escondido até alguém pedir', async ({
   await expect(page.getByRole('img', { name: 'Hollow knight' })).toBeVisible();
   await page.getByRole('button', { name: 'Imagem 1', exact: true }).click();
   await page.getByRole('menuitem', { name: 'Mudar o nome' }).click();
-  await page.getByLabel('Nome', { exact: true }).fill('Travessia');
+  const nameField = page.getByLabel('Nome', { exact: true });
+  await expect(nameField).toBeFocused(); // digitar no instante em que a janela abre emenda os dois nomes
+  await nameField.fill('Travessia');
   await page.keyboard.press('Enter');
   await expect(page.getByRole('button', { name: 'Travessia', exact: true })).toBeFocused();
 
