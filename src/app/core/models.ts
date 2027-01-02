@@ -59,6 +59,10 @@ export type FeedPost = Omit<
     | 'image_height'
     | 'updated_at'
     | 'removed_at'
+    | 'deleted_at'
+    // Nulos quando quem publicou excluiu a conta. author_name vem preenchido mesmo assim.
+    | 'author_id'
+    | 'author_username'
     | 'author_avatar_path'
   >,
   'search' | 'body' | 'tiers' | 'origin'

@@ -309,7 +309,7 @@ export class ComposePage implements HasDraft {
     loader: ({ params: id }) => this.posts.byId(id),
   });
   protected readonly canEdit = computed(
-    () => this.existing.hasValue() && this.existing.value().author_id === this.session.userId(),
+    () => this.existing.hasValue() && this.session.isMe(this.existing.value().author_id),
   );
   protected readonly loadProblem = computed(() => toAppError(this.existing.error()).message);
 

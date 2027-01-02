@@ -1,6 +1,5 @@
 import { CdkMenu, CdkMenuItem, CdkMenuTrigger } from '@angular/cdk/menu';
 import { Component, computed, inject, input, output, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
 import {
   LucideEllipsis,
   LucideFlag,
@@ -9,6 +8,7 @@ import {
   LucideTrash2,
 } from '@lucide/angular';
 import { Session } from '../../core/session';
+import { AuthorName, DELETED_PERSON } from '../../shared/author-name';
 import { Avatar } from '../../shared/avatar';
 import { Confirm } from '../../shared/confirm';
 import { MarkdownText } from '../../shared/markdown-text';
@@ -23,7 +23,7 @@ import { type CommentNode, Comments } from './comments';
 @Component({
   selector: 'app-comment-item',
   imports: [
-    RouterLink,
+    AuthorName,
     Avatar,
     TimeAgo,
     MarkdownText,
@@ -38,9 +38,9 @@ import { type CommentNode, Comments } from './comments';
     LucideTrash2,
   ],
   template: `
-    <article [class.answered]="comment().replies.length > 0">
+    <article [id]="'comentario-' + comment().id" [class.answered]="comment().replies.length > 0">
       @if (isGone()) {
-        <span class="ghost" aria-hidden="true"></span>
+        <app-avatar [person]="null" />
         <p class="py-1 text-sm text-soft">
           {{
             comment().removed_at
@@ -52,9 +52,11 @@ import { type CommentNode, Comments } from './comments';
         <app-avatar [person]="comment().author" />
         <div class="min-w-0">
           <p class="flex flex-wrap items-baseline gap-x-2 pt-1 text-sm">
-            <a class="font-bold hover:underline" [routerLink]="['/u', comment().author.username]">{{
-              comment().author.display_name
-            }}</a>
+            <app-author-name
+              class="font-bold"
+              [username]="comment().author?.username"
+              [name]="authorName()"
+            />
             <span class="text-soft"
               ><app-time-ago [date]="comment().created_at" />
               @if (comment().updated_at) {
@@ -87,7 +89,7 @@ import { type CommentNode, Comments } from './comments';
                   type="button"
                   class="btn btn-bare btn-round"
                   [cdkMenuTriggerFor]="menu"
-                  [attr.aria-label]="'Mais ações no comentário de ' + comment().author.display_name"
+                  [attr.aria-label]="'Mais ações no comentário de ' + authorName()"
                 >
                   <svg lucideEllipsis aria-hidden="true"></svg>
                 </button>
@@ -98,7 +100,7 @@ import { type CommentNode, Comments } from './comments';
           @if (mode() === 'reply') {
             <app-comment-form
               class="mb-3 block"
-              [label]="'Responder a ' + comment().author.display_name"
+              [label]="'Responder a ' + authorName()"
               action="Responder"
               [compact]="true"
               [postId]="postId()"
@@ -171,10 +173,13 @@ export class CommentItem {
   readonly changed = output<void>();
 
   protected readonly mode = signal<'read' | 'reply' | 'edit'>('read');
+  protected readonly authorName = computed(
+    () => this.comment().author?.display_name ?? DELETED_PERSON,
+  );
   protected readonly isGone = computed(() =>
     Boolean(this.comment().deleted_at ?? this.comment().removed_at),
   );
-  protected readonly isMine = computed(() => this.comment().author_id === this.session.userId());
+  protected readonly isMine = computed(() => this.session.isMe(this.comment().author_id));
   protected readonly canModerate = computed(() => this.communities.canModerate(this.communityId()));
 
   protected finish(): void {

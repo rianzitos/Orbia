@@ -13,6 +13,7 @@ import {
 } from '@lucide/angular';
 import { Session } from '../core/session';
 import { Theme } from '../core/theme';
+import { NotificationBell } from '../features/notifications/notification-bell';
 import { Avatar } from '../shared/avatar';
 import { BrandMark } from '../shared/brand-mark';
 import { Toasts } from '../shared/toasts';
@@ -27,6 +28,7 @@ import { OrbitContext } from './orbit-context';
     CdkMenuTrigger,
     Avatar,
     BrandMark,
+    NotificationBell,
     LucideLogOut,
     LucideMoon,
     LucidePenLine,
@@ -59,8 +61,9 @@ import { OrbitContext } from './orbit-context';
       <div class="actions">
         <button
           type="button"
-          class="btn btn-bare btn-round"
-          [attr.aria-label]="theme.current() === 'dark' ? 'Usar tema claro' : 'Usar tema escuro'"
+          class="theme btn btn-bare btn-round"
+          [class.in-menu]="session.isSignedIn()"
+          [attr.aria-label]="themeLabel()"
           (click)="theme.toggle()"
         >
           @if (theme.current() === 'dark') {
@@ -71,6 +74,7 @@ import { OrbitContext } from './orbit-context';
         </button>
 
         @if (session.isSignedIn()) {
+          <app-notification-bell />
           <a
             routerLink="/publicar"
             aria-label="Publicar"
@@ -111,6 +115,21 @@ import { OrbitContext } from './orbit-context';
         <a cdkMenuItem class="menu-item" routerLink="/regras">
           <svg lucideScrollText aria-hidden="true"></svg> Regras
         </a>
+        @if (isNarrow()) {
+          <button
+            type="button"
+            cdkMenuItem
+            class="menu-item"
+            (cdkMenuItemTriggered)="theme.toggle()"
+          >
+            @if (theme.current() === 'dark') {
+              <svg lucideSun aria-hidden="true"></svg>
+            } @else {
+              <svg lucideMoon aria-hidden="true"></svg>
+            }
+            {{ themeLabel() }}
+          </button>
+        }
         <button type="button" cdkMenuItem class="menu-item" (cdkMenuItemTriggered)="leave()">
           <svg lucideLogOut aria-hidden="true"></svg> Sair
         </button>
@@ -202,6 +221,12 @@ import { OrbitContext } from './orbit-context';
       background: var(--panel);
     }
 
+    /* Com o sininho, o tema vai para o menu da conta: a busca precisa do lugar. */
+    @media (max-width: 39.99rem) {
+      .theme.in-menu {
+        display: none;
+      }
+    }
     @media (min-width: 40rem) {
       .word {
         display: block;
@@ -240,11 +265,20 @@ export class SiteHeader {
   private readonly router = inject(Router);
   private readonly toasts = inject(Toasts);
 
+  protected readonly themeLabel = computed(() =>
+    this.theme.current() === 'dark' ? 'Usar tema claro' : 'Usar tema escuro',
+  );
+
   /** Dentro de uma comunidade, "Publicar" já abre com ela escolhida. */
   protected readonly publishParams = computed(() => {
     const slug = this.context.current()?.slug;
     return slug ? { em: slug } : {};
   });
+
+  /** Perguntado cada vez que o menu abre, então acompanha quem gira o celular. */
+  protected isNarrow(): boolean {
+    return matchMedia('(max-width: 39.99rem)').matches;
+  }
 
   protected search(event: Event, text: string): void {
     event.preventDefault();

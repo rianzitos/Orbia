@@ -91,7 +91,7 @@ export class PostMenu {
   readonly post = input.required<FeedPost>();
   readonly removed = output<void>();
 
-  protected readonly isMine = computed(() => this.post().author_id === this.session.userId());
+  protected readonly isMine = computed(() => this.session.isMe(this.post().author_id));
   protected readonly canModerate = computed(() =>
     this.communities.canModerate(this.post().community_id),
   );

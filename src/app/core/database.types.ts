@@ -5,7 +5,7 @@ export type Database = {
     Tables: {
       comments: {
         Row: {
-          author_id: string;
+          author_id: string | null;
           body: string;
           created_at: string;
           deleted_at: string | null;
@@ -14,11 +14,12 @@ export type Database = {
           parent_comment_id: string | null;
           post_id: string;
           removed_at: string | null;
+          reply_to_id: string | null;
           updated_at: string | null;
         };
         ComputedFields: never;
         Insert: {
-          author_id?: string;
+          author_id?: string | null;
           body: string;
           created_at?: string;
           deleted_at?: string | null;
@@ -27,10 +28,11 @@ export type Database = {
           parent_comment_id?: string | null;
           post_id: string;
           removed_at?: string | null;
+          reply_to_id?: string | null;
           updated_at?: string | null;
         };
         Update: {
-          author_id?: string;
+          author_id?: string | null;
           body?: string;
           created_at?: string;
           deleted_at?: string | null;
@@ -39,6 +41,7 @@ export type Database = {
           parent_comment_id?: string | null;
           post_id?: string;
           removed_at?: string | null;
+          reply_to_id?: string | null;
           updated_at?: string | null;
         };
         Relationships: [
@@ -68,6 +71,13 @@ export type Database = {
             columns: ['post_id'];
             isOneToOne: false;
             referencedRelation: 'posts';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'comments_reply_to_id_fkey';
+            columns: ['reply_to_id'];
+            isOneToOne: false;
+            referencedRelation: 'comments';
             referencedColumns: ['id'];
           },
         ];
@@ -208,11 +218,12 @@ export type Database = {
       };
       posts: {
         Row: {
-          author_id: string;
+          author_id: string | null;
           body: string;
           comment_count: number;
           community_id: string;
           created_at: string;
+          deleted_at: string | null;
           down_count: number;
           hot_rank: number;
           id: string;
@@ -231,11 +242,12 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
-          author_id?: string;
+          author_id?: string | null;
           body?: string;
           comment_count?: number;
           community_id: string;
           created_at?: string;
+          deleted_at?: string | null;
           down_count?: number;
           hot_rank?: number;
           id?: string;
@@ -253,11 +265,12 @@ export type Database = {
           updated_at?: string | null;
         };
         Update: {
-          author_id?: string;
+          author_id?: string | null;
           body?: string;
           comment_count?: number;
           community_id?: string;
           created_at?: string;
+          deleted_at?: string | null;
           down_count?: number;
           hot_rank?: number;
           id?: string;
@@ -340,7 +353,7 @@ export type Database = {
           details: string;
           id: string;
           reason: Database['public']['Enums']['report_reason'];
-          reporter_id: string;
+          reporter_id: string | null;
           resolved_at: string | null;
           status: Database['public']['Enums']['report_status'];
           target_id: string;
@@ -353,7 +366,7 @@ export type Database = {
           details?: string;
           id?: string;
           reason: Database['public']['Enums']['report_reason'];
-          reporter_id?: string;
+          reporter_id?: string | null;
           resolved_at?: string | null;
           status?: Database['public']['Enums']['report_status'];
           target_id: string;
@@ -365,7 +378,7 @@ export type Database = {
           details?: string;
           id?: string;
           reason?: Database['public']['Enums']['report_reason'];
-          reporter_id?: string;
+          reporter_id?: string | null;
           resolved_at?: string | null;
           status?: Database['public']['Enums']['report_status'];
           target_id?: string;
@@ -527,15 +540,16 @@ export type Database = {
       feed_posts: {
         Row: {
           author_avatar_path: string | null;
-          author_id: string;
+          author_id: string | null;
           author_name: string;
-          author_username: string;
+          author_username: string | null;
           body: string;
           comment_count: number;
           community_id: string;
           community_name: string;
           community_slug: string;
           created_at: string;
+          deleted_at: string | null;
           down_count: number;
           excerpt: string | null;
           hot_rank: number;
@@ -585,6 +599,7 @@ export type Database = {
           up_count: number;
         }[];
       };
+      delete_account: { Args: { p_erase_content: boolean }; Returns: undefined };
       delete_comment: { Args: { p_id: string }; Returns: undefined };
       moderate_content: {
         Args: {
@@ -608,6 +623,32 @@ export type Database = {
           target_id: string;
           target_type: Database['public']['Enums']['report_target'];
           title: string;
+        }[];
+      };
+      my_notifications: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          actor_avatar_path: string;
+          actor_name: string;
+          actor_username: string;
+          comment_id: string;
+          community_name: string;
+          community_slug: string;
+          excerpt: string;
+          happened_at: string;
+          is_new: boolean;
+          kind: string;
+          post_id: string;
+          post_title: string;
+          vote_count: number;
+        }[];
+      };
+      my_succession: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          community_name: string;
+          community_slug: string;
+          heir_name: string;
         }[];
       };
       save_tier_list: {
@@ -646,15 +687,16 @@ export type Database = {
         Args: { p_limit?: number; p_offset?: number; p_query: string };
         Returns: {
           author_avatar_path: string | null;
-          author_id: string;
+          author_id: string | null;
           author_name: string;
-          author_username: string;
+          author_username: string | null;
           body: string;
           comment_count: number;
           community_id: string;
           community_name: string;
           community_slug: string;
           created_at: string;
+          deleted_at: string | null;
           down_count: number;
           excerpt: string | null;
           hot_rank: number;
@@ -683,6 +725,7 @@ export type Database = {
           isSetofReturn: true;
         };
       };
+      see_notifications: { Args: { p_until: string }; Returns: undefined };
       set_member_role: {
         Args: {
           p_community_id: string;
@@ -691,6 +734,7 @@ export type Database = {
         };
         Returns: undefined;
       };
+      unread_notifications: { Args: Record<PropertyKey, never>; Returns: number };
     };
     Enums: {
       community_role: 'owner' | 'moderator' | 'member';

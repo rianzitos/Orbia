@@ -1,5 +1,6 @@
-import { Component, computed, inject, input, resource } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { Component, afterRenderEffect, computed, inject, input, resource } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { toAppError } from '../../core/errors';
 import { Session } from '../../core/session';
 import { plural } from '../../shared/format';
@@ -79,4 +80,33 @@ export class CommentSection {
     return visible === 0 ? 'Comentários' : plural(visible, 'comentário');
   });
   protected readonly problem = computed(() => toAppError(this.comments.error()).message);
+
+  private readonly fragment = toSignal(inject(ActivatedRoute).fragment);
+  private readonly isReady = computed(() => this.comments.hasValue());
+
+  constructor() {
+    // O endereço pode apontar para um comentário (#comentario-...), mas ele só existe na
+    // página depois que a conversa carrega, tarde demais para o roteador rolar até lá.
+    // Publicar um comentário recarrega a lista e não passa por aqui: isReady não muda.
+    afterRenderEffect(() => {
+      const id = this.fragment();
+      if (this.isReady() && id?.startsWith('comentario-')) {
+        showComment(id);
+      }
+    });
+  }
+}
+
+/** Leva a tela e o foco ao comentário. Quem usa teclado ou leitor de tela continua dali. */
+function showComment(id: string): void {
+  const comment = document.getElementById(id);
+  if (!comment) {
+    document.getElementById('comentarios')?.scrollIntoView(); // apagado ou além do limite
+    return;
+  }
+  comment.scrollIntoView({ block: 'center' });
+  comment.tabIndex = -1;
+  comment.focus({ preventScroll: true });
+  // Sem isto, clicar em qualquer parte do comentário acenderia o realce de novo.
+  comment.addEventListener('blur', () => comment.removeAttribute('tabindex'), { once: true });
 }

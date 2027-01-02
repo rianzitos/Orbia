@@ -20,6 +20,7 @@ export function fakePost(changes: Partial<FeedPost> = {}): FeedPost {
     created_at: '2026-12-22T12:00:00Z',
     updated_at: null,
     removed_at: null,
+    deleted_at: null,
     community_id: 'community-1',
     community_slug: 'cafe-coado',
     community_name: 'Café coado',
