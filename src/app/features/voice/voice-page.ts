@@ -67,7 +67,7 @@ const SPOKEN_RULES = RULES.filter(({ id }) => ['respeito', 'odio', 'privacidade'
         @if (isInside()) {
           <section #inside tabindex="-1" class="room" aria-label="Você está na sala">
             <app-voice-orbit
-              [slug]="data.slug"
+              [community]="data"
               [speakers]="call.speakers()"
               [myRole]="myRole()"
               (removed)="remove($event)"
@@ -116,7 +116,7 @@ const SPOKEN_RULES = RULES.filter(({ id }) => ['respeito', 'odio', 'privacidade'
           <div class="door">
             <div class="who">
               @if (door.access !== 'outsider') {
-                <app-voice-orbit [slug]="data.slug" [speakers]="waiting()" />
+                <app-voice-orbit [community]="data" [speakers]="waiting()" />
                 <p class="text-center text-sm text-soft">{{ whoIsThere() }}</p>
               }
             </div>

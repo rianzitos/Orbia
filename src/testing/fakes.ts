@@ -24,6 +24,8 @@ export function fakePost(changes: Partial<FeedPost> = {}): FeedPost {
     community_id: 'community-1',
     community_slug: 'cafe-coado',
     community_name: 'Café coado',
+    community_color: null,
+    community_icon_path: null,
     author_id: 'author-1',
     author_username: 'nina',
     author_name: 'Nina',

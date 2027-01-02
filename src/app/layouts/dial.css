@@ -26,7 +26,10 @@
   height: calc(var(--radius) * 2);
   translate: -50% -50%;
   border-radius: 50%;
-  background: var(--violet);
+  overflow: hidden;
+  /* Dentro de uma comunidade, a cor dela. */
+  background: var(--disc, var(--violet));
+  transition: background-color 620ms var(--ease-orbit);
 }
 
 .core {
@@ -94,8 +97,16 @@ a {
 .bead app-community-glyph {
   width: 1.625rem;
 }
-a:hover .bead {
-  color: var(--ink);
+.bead app-community-glyph.picture {
+  width: 2.25rem;
+}
+@media (hover: hover) {
+  a:hover .bead {
+    color: var(--ink);
+  }
+  li:not(.active) a:hover .bead {
+    scale: 1.12;
+  }
 }
 
 .label {

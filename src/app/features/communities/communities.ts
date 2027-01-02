@@ -1,10 +1,15 @@
 import { Service, computed, inject, resource } from '@angular/core';
 import { AppError, toAppError, unwrap } from '../../core/errors';
-import type { Community, CommunityRole, Person } from '../../core/models';
+import { type CommunityImage, Images } from '../../core/images';
+import type { Community, CommunityColor, CommunityRole, Person } from '../../core/models';
 import { Session } from '../../core/session';
 import { SUPABASE } from '../../core/supabase';
 
-export type CommunitySummary = Pick<Community, 'id' | 'slug' | 'name' | 'member_count'>;
+/** O que basta para mostrar uma comunidade: o nome e a cara dela. */
+export type CommunitySummary = Pick<
+  Community,
+  'id' | 'slug' | 'name' | 'member_count' | 'color' | 'banner_path' | 'icon_path'
+>;
 
 export interface Membership {
   role: CommunityRole;
@@ -17,15 +22,25 @@ export interface Member {
   person: Person & { id: string };
 }
 
-export type NewCommunity = Pick<Community, 'slug' | 'name' | 'description' | 'rules'>;
+export type NewCommunity = Pick<Community, 'slug' | 'name' | 'description' | 'rules' | 'color'>;
+export type CommunityEdit = Partial<
+  Omit<NewCommunity, 'slug'> & Pick<Community, 'banner_path' | 'icon_path'>
+>;
 
-const SUMMARY = 'id, slug, name, member_count';
+/** Uma imagem já salva (path) ou recém-escolhida, que ainda está só no navegador (blob). */
+export type Picture = { url: string } & ({ path: string } | { blob: Blob });
+
+/** A cara da comunidade no formulário. O que for nulo sai do endereço. */
+export type Look = { color: CommunityColor | null } & Record<CommunityImage, Picture | null>;
+
+const SUMMARY = 'id, slug, name, member_count, color, banner_path, icon_path';
 
 /** Acesso às comunidades e às participações da pessoa logada. */
 @Service()
 export class Communities {
   private readonly db = inject(SUPABASE);
   private readonly session = inject(Session);
+  private readonly images = inject(Images);
 
   // As comunidades de quem está logado. Um lugar só, para o disco, o formulário de
   // publicar e o botão de participar mostrarem sempre a mesma coisa.
@@ -56,6 +71,12 @@ export class Communities {
   /** Papel da pessoa logada, ou null se ela não participa. Lê um signal: use em computed. */
   roleIn(communityId: string): CommunityRole | null {
     return this.roles().get(communityId) ?? null;
+  }
+
+  /** O que já está na memória sobre uma comunidade, para mostrar sem esperar o servidor. */
+  known(slug: string): CommunitySummary | undefined {
+    const mine = this.mine().map(({ community }) => community);
+    return [...mine, ...this.popular()].find((community) => community.slug === slug);
   }
 
   canModerate(communityId: string): boolean {
@@ -94,8 +115,13 @@ export class Communities {
     );
   }
 
-  async create(data: NewCommunity): Promise<void> {
-    const { error } = await this.db.from('communities').insert(data);
+  /** Devolve o id. */
+  async create(data: NewCommunity): Promise<string> {
+    const { data: row, error } = await this.db
+      .from('communities')
+      .insert(data)
+      .select('id')
+      .single();
     if (error?.code === '23505') {
       throw new AppError('Já existe uma comunidade com este endereço.', 'duplicate', {
         cause: error,
@@ -105,16 +131,28 @@ export class Communities {
       throw toAppError(error);
     }
     this.refresh();
+    return row.id;
   }
 
-  async update(
-    id: string,
-    data: Pick<NewCommunity, 'name' | 'description' | 'rules'>,
-  ): Promise<void> {
+  async update(id: string, data: CommunityEdit): Promise<void> {
     // A RLS não dá erro quando barra um UPDATE: ela só não encontra a linha. Pedir a
     // linha de volta com .single() transforma "não mudou nada" em erro de verdade.
     unwrap(await this.db.from('communities').update(data).eq('id', id).select('id').single());
     this.refresh();
+  }
+
+  /** Envia as imagens novas e devolve os caminhos para gravar na comunidade. */
+  async upload(
+    id: string,
+    { banner, icon }: Look,
+  ): Promise<Pick<Community, 'banner_path' | 'icon_path'>> {
+    const send = async (picture: Picture | null) => {
+      if (picture === null) {
+        return null;
+      }
+      return 'path' in picture ? picture.path : this.images.uploadCommunityImage(id, picture.blob);
+    };
+    return { banner_path: await send(banner), icon_path: await send(icon) };
   }
 
   async join(communityId: string): Promise<void> {

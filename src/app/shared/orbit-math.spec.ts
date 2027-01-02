@@ -1,4 +1,4 @@
-import { arcPath, communityGlyph, layoutOrbit, pointAt } from './orbit-math';
+import { SCENE, arcPath, communityGlyph, communityScene, layoutOrbit, pointAt } from './orbit-math';
 
 describe('pointAt', () => {
   it('começa à direita e anda no sentido horário', () => {
@@ -24,6 +24,50 @@ describe('communityGlyph', () => {
       JSON.stringify(communityGlyph(slug)),
     );
     expect(new Set(drawings).size).toBe(drawings.length);
+  });
+});
+
+describe('communityScene', () => {
+  const scenes = Array.from({ length: 300 }, (_, n) => communityScene(`comunidade-${n}`));
+
+  it('desenha sempre igual para o mesmo endereço', () => {
+    expect(communityScene('padaria')).toEqual(communityScene('padaria'));
+  });
+
+  it('põe todo mundo dentro do quadro, e ninguém em cima de ninguém', () => {
+    for (const { mySeat, seats } of scenes) {
+      const everyone = [mySeat, ...seats];
+      for (const [index, { x, y }] of everyone.entries()) {
+        expect(x).toBeGreaterThan(10);
+        expect(x).toBeLessThan(SCENE.width - 10);
+        expect(y).toBeGreaterThan(10);
+        expect(y).toBeLessThan(SCENE.height - 10);
+        for (const other of everyone.slice(index + 1)) {
+          expect(Math.hypot(other.x - x, other.y - y)).toBeGreaterThan(20);
+        }
+      }
+    }
+  });
+
+  it('espalha as primeiras pessoas e ainda tem lugar para muitas', () => {
+    for (const { mySeat, seats } of scenes) {
+      const first = [mySeat, ...seats.slice(0, 7)];
+      for (const [index, { x, y }] of first.entries()) {
+        for (const other of first.slice(index + 1)) {
+          expect(Math.hypot(other.x - x, other.y - y)).toBeGreaterThan(40);
+        }
+      }
+      expect(seats.length).toBeGreaterThanOrEqual(20);
+    }
+  });
+
+  // O celular corta os lados do banner e escreve no meio dele.
+  it('deixa o seu ponto à vista até num celular de 320 pixels', () => {
+    for (const { mySeat } of scenes) {
+      const fromMiddle = Math.abs(mySeat.x - SCENE.width / 2);
+      expect(fromMiddle).toBeGreaterThan(105);
+      expect(fromMiddle).toBeLessThan(190);
+    }
   });
 });
 

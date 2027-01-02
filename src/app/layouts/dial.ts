@@ -9,6 +9,7 @@ import {
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { LucideCompass } from '@lucide/angular';
+import type { CommunityColor } from '../core/models';
 import { BrandMark } from '../shared/brand-mark';
 import { CommunityGlyph } from '../shared/community-glyph';
 
@@ -17,6 +18,9 @@ export interface DialItem {
   label: string;
   link: string;
   kind: 'all' | 'community' | 'explore';
+  /** Só das comunidades. */
+  color?: CommunityColor | null;
+  icon?: string | null;
 }
 
 /** Distância entre dois símbolos vizinhos no aro, em pixels, para o arraste acompanhar o dedo. */
@@ -44,7 +48,7 @@ const REACH = 5;
     '(pointercancel)': 'onPointerEnd($event)',
   },
   template: `
-    <div class="disc"></div>
+    <div class="disc"><ng-content select="[backdrop]" /></div>
     <aside class="core" aria-label="Resumo"><ng-content /></aside>
 
     <nav aria-label="Comunidades">
@@ -73,7 +77,11 @@ const REACH = 5;
                     <svg lucideCompass class="size-6" aria-hidden="true"></svg>
                   }
                   @default {
-                    <app-community-glyph [slug]="item.key" />
+                    <app-community-glyph
+                      [slug]="item.key"
+                      [color]="item.color ?? null"
+                      [icon]="item.icon ?? null"
+                    />
                   }
                 }
               </span>

@@ -17,6 +17,7 @@ export type ReportReason = Enums['report_reason'];
 export type ReportTarget = Enums['report_target'];
 export type ModerationAction = Enums['moderation_action_type'];
 export type TierColor = Enums['tier_color'];
+export type CommunityColor = Enums['community_color'];
 
 export type QueueItem = Functions['moderation_queue']['Returns'][number];
 
@@ -64,6 +65,9 @@ export type FeedPost = Omit<
     | 'author_id'
     | 'author_username'
     | 'author_avatar_path'
+    // Nulos quando ninguém escolheu: o site desenha a partir do endereço.
+    | 'community_color'
+    | 'community_icon_path'
   >,
   'search' | 'body' | 'tiers' | 'origin'
 > & { tiers: Tier[] | null; origin: Origin | null };

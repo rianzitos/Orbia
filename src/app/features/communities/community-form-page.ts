@@ -3,18 +3,21 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { toAppError } from '../../core/errors';
+import { Images } from '../../core/images';
+import type { Community } from '../../core/models';
 import { CommunityGlyph } from '../../shared/community-glyph';
 import { slugify } from '../../shared/format';
 import { Loader } from '../../shared/loader';
 import { Notice } from '../../shared/notice';
 import { Toasts } from '../../shared/toasts';
 import { SLUG_PATTERN, fieldError, trimmedMin } from '../../shared/validators';
-import { Communities } from './communities';
+import { Communities, type CommunityEdit, type Look, type Picture } from './communities';
+import { CommunityLook } from './community-look';
 
 /** Criar (sem :slug na URL) ou editar (com :slug) uma comunidade. */
 @Component({
   selector: 'app-community-form-page',
-  imports: [ReactiveFormsModule, RouterLink, CommunityGlyph, Loader, Notice],
+  imports: [ReactiveFormsModule, RouterLink, CommunityGlyph, CommunityLook, Loader, Notice],
   template: `
     <div class="page-column">
       @if (existing.error()) {
@@ -29,7 +32,13 @@ import { Communities } from './communities';
         </app-notice>
       } @else {
         <div class="flex items-center gap-5">
-          <app-community-glyph class="glyph" [slug]="preview()" [weight]="2.4" />
+          <app-community-glyph
+            class="glyph"
+            [slug]="preview()"
+            [color]="look().color"
+            [preview]="look().icon?.url ?? null"
+            [weight]="2.4"
+          />
           <div>
             <h1 class="text-2xl">{{ slug() ? 'Editar comunidade' : 'Criar comunidade' }}</h1>
             @if (!slug()) {
@@ -111,6 +120,13 @@ import { Communities } from './communities';
             </p>
           </div>
 
+          <app-community-look
+            class="mt-4"
+            [slug]="preview()"
+            [members]="existing.hasValue() ? existing.value().member_count : 1"
+            [(look)]="look"
+          />
+
           @if (problem()) {
             <p class="field-error" role="alert">{{ problem() }}</p>
           }
@@ -129,7 +145,6 @@ import { Communities } from './communities';
   styles: `
     .glyph {
       width: 4.5rem;
-      color: var(--link);
     }
     .address {
       display: flex;
@@ -141,6 +156,7 @@ import { Communities } from './communities';
 })
 export class CommunityFormPage {
   private readonly communities = inject(Communities);
+  private readonly images = inject(Images);
   private readonly router = inject(Router);
   private readonly toasts = inject(Toasts);
   private readonly fb = inject(FormBuilder).nonNullable;
@@ -172,6 +188,8 @@ export class CommunityFormPage {
   private readonly typedSlug = toSignal(this.form.controls.slug.valueChanges, { initialValue: '' });
   protected readonly preview = computed(() => this.slug() ?? (this.typedSlug() || 'orbia'));
 
+  protected readonly look = signal<Look>({ color: null, banner: null, icon: null });
+
   protected readonly busy = signal(false);
   protected readonly problem = signal('');
   protected readonly error = fieldError;
@@ -186,8 +204,10 @@ export class CommunityFormPage {
 
     effect(() => {
       if (this.existing.hasValue()) {
-        const { name, slug, description, rules } = this.existing.value();
+        const { name, slug, description, rules, color, banner_path, icon_path } =
+          this.existing.value();
         this.form.setValue({ name, slug, description, rules });
+        this.look.set({ color, banner: this.saved(banner_path), icon: this.saved(icon_path) });
       }
     });
   }
@@ -197,23 +217,25 @@ export class CommunityFormPage {
       this.form.markAllAsTouched();
       return;
     }
-    const value = this.form.getRawValue();
-    const data = { ...value, name: value.name.trim(), description: value.description.trim() };
+    const { slug, ...value } = this.form.getRawValue();
+    const data = {
+      ...value,
+      name: value.name.trim(),
+      description: value.description.trim(),
+      color: this.look().color,
+    };
     this.busy.set(true);
     this.problem.set('');
     try {
-      const existing = this.existing.hasValue() ? this.existing.value() : undefined;
-      if (existing) {
-        await this.communities.update(existing.id, {
-          name: data.name,
-          description: data.description,
-          rules: data.rules,
-        });
+      if (this.existing.hasValue()) {
+        await this.saveChanges(this.existing.value(), data);
+        this.toasts.ok('Alterações salvas.');
       } else {
-        await this.communities.create(data);
+        const id = await this.communities.create({ ...data, slug });
+        this.toasts.ok('Comunidade criada.');
+        await this.addPictures(id);
       }
-      this.toasts.ok(existing ? 'Alterações salvas.' : 'Comunidade criada.');
-      await this.router.navigate(['/c', data.slug]);
+      await this.router.navigate(['/c', slug]);
     } catch (error) {
       const failure = toAppError(error);
       if (failure.kind === 'duplicate') {
@@ -225,5 +247,36 @@ export class CommunityFormPage {
     } finally {
       this.busy.set(false);
     }
+  }
+
+  private async saveChanges(community: Community, data: CommunityEdit): Promise<void> {
+    const pictures = await this.communities.upload(community.id, this.look());
+    await this.communities.update(community.id, { ...data, ...pictures });
+
+    const inUse = Object.values(pictures);
+    const replaced = [community.banner_path, community.icon_path]
+      .filter((path) => path !== null)
+      .filter((path) => !inUse.includes(path));
+    void this.images.discard('community-images', replaced);
+  }
+
+  /**
+   * As imagens de uma comunidade nova só sobem depois de ela existir. Se falhar aqui, criar de
+   * novo daria "endereço repetido", então a pessoa segue para a comunidade e é avisada.
+   */
+  private async addPictures(id: string): Promise<void> {
+    const { banner, icon } = this.look();
+    if (!banner && !icon) {
+      return;
+    }
+    try {
+      await this.communities.update(id, await this.communities.upload(id, this.look()));
+    } catch (error) {
+      this.toasts.error(error);
+    }
+  }
+
+  private saved(path: string | null): Picture | null {
+    return path ? { path, url: this.images.url('community-images', path) } : null;
   }
 }

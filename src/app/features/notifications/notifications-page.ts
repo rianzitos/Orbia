@@ -9,6 +9,7 @@ import { plainText, plural } from '../../shared/format';
 import { Loader } from '../../shared/loader';
 import { Notice } from '../../shared/notice';
 import { TimeAgo } from '../../shared/time-ago';
+import { Communities } from '../communities/communities';
 import { type Notification, Notifications } from './notifications';
 
 @Component({
@@ -55,7 +56,13 @@ import { type Notification, Notifications } from './notifications';
                         </p>
                       }
                       @case ('owner') {
-                        <app-community-glyph class="face" [slug]="item.communitySlug" />
+                        @let community = communities.known(item.communitySlug);
+                        <app-community-glyph
+                          class="face"
+                          [slug]="item.communitySlug"
+                          [color]="community?.color ?? null"
+                          [icon]="community?.icon_path ?? null"
+                        />
                         <div>
                           <p>
                             Você agora é responsável por <strong>{{ item.communityName }}</strong>
@@ -147,6 +154,7 @@ import { type Notification, Notifications } from './notifications';
 export class NotificationsPage {
   private readonly session = inject(Session);
   protected readonly notifications = inject(Notifications);
+  protected readonly communities = inject(Communities);
 
   protected readonly plural = plural;
   protected readonly plainText = plainText;
