@@ -20,6 +20,7 @@ Uma migration é um arquivo SQL que leva o banco de um estado ao seguinte. O his
 | `20270101000100_tier_list_versions` | De onde veio uma versão, e quem pode copiar as imagens? |
 | `20270102000100_notifications` | O que aconteceu com o que é meu? |
 | `20270102000200_delete_account` | O que fica quando alguém vai embora? |
+| `20270102000300_voice_room` | Quem entra na sala de voz, e como dois navegadores se acham? |
 
 Depois de aplicada, uma migration não se edita. Mudou de ideia? Migration nova. A `tier_list_versions` é um exemplo: ela acrescenta uma coluna, refaz a view do feed e troca uma função, sem tocar nos arquivos de cima.
 
@@ -172,6 +173,31 @@ Não esqueça do `security_invoker`. Sem ele, a view roda com os poderes do dono
 Cada pessoa só escreve na pasta com o próprio id: `<id>/<nome>.webp`. A política compara o começo do caminho com `auth.uid()`.
 
 Antes de enviar, `core/images.ts` redesenha a foto em um `<canvas>`. Ela fica menor, e os dados escondidos (inclusive a localização) somem no caminho.
+
+## Sala de voz: dois navegadores se achando
+
+📄 `20270102000300_voice_room.sql`, `features/voice/voice-call.ts`
+
+A voz vai direto de um navegador para o outro, com **WebRTC**. Mas um navegador não sabe o endereço do outro, e alguém precisa apresentar os dois. Esse é o papel do banco:
+
+```
+Ana entra             enter_voice()         o banco confere os 3 dias e dá um lugar a ela
+Ana liga para Caio    send_voice_signal()   "sou eu, meu endereço é este"
+o banco cutuca Caio   realtime.send()       "há novidade para você"
+Caio busca            sync_voice()          recebe o bilhete, e o banco o apaga
+Caio responde         send_voice_signal()   "achei você, o meu é este"
+                                            daqui em diante, a voz não passa mais pelo banco
+```
+
+Como Ana descobre o próprio endereço? Atrás do roteador de casa, o computador só conhece o endereço de dentro. Um servidor **STUN** responde "visto de fora, você é este".
+
+E se os dois ligassem ao mesmo tempo, um para o outro? As ligações se atropelariam. Por isso cada lugar tem um número que só cresce, e **quem chegou por último liga**. Os dois fazem a mesma conta e chegam à mesma resposta, sem precisar combinar.
+
+Repare no que `send_voice_signal` **não** confia: o navegador diz para quem é o bilhete, mas quem escreve o remetente é o banco. Senão, daria para ligar em nome de outra pessoa.
+
+### Uma lista em vez de muitos eventos
+
+"Entrou", "saiu", "caiu", "foi tirado", "fechou a aba". Tratar cada um separado deixa buracos: e se o aviso de "saiu" se perder? Em vez disso, `sync_voice()` devolve sempre **a lista inteira de quem está**, e `update()` compara com a que tinha. Está na lista e não está ligado? Liga. Saiu dela? Desliga. Um aviso perdido se conserta na volta seguinte.
 
 ## Experimente quebrar
 

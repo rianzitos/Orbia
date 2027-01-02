@@ -9,7 +9,7 @@
 
 ![Página da comunidade Padaria de bairro: um disco violeta à esquerda com as comunidades presas ao aro e, à direita, uma tier list desenhada em órbitas](docs/imagens/comunidade.webp)
 
-A ORBIA é uma plataforma open source de comunidades. Dá para criar e participar de comunidades, publicar texto, imagem ou tier list, votar, comentar e moderar.
+A ORBIA é uma plataforma open source de comunidades. Dá para criar e participar de comunidades, publicar texto, imagem ou tier list, votar, comentar, conversar por voz e moderar.
 
 ## O que tem de diferente
 
@@ -22,6 +22,10 @@ A ORBIA é uma plataforma open source de comunidades. Dá para criar e participa
 **O voto mostra a divisão.** O anel em volta do número é a proporção de votos a favor. Um saldo de 5 com o anel cheio é consenso; com o anel pela metade, é briga.
 
 **O sininho não entrega ninguém.** Comentário e resposta avisam quem escreveu e levam direto até lá. Voto chega somado e sem nome.
+
+**Conversa por voz, sem servidor de voz.** Cada comunidade tem uma sala para até 8 pessoas, e o som vai direto de um navegador para o outro. Quem chega espera 3 dias para entrar, e as regras e o aviso sobre o IP vêm antes do botão.
+
+![Sala de voz: sete pessoas em volta do símbolo da comunidade, com um anel aceso em quem está falando](docs/imagens/sala-de-voz.webp)
 
 **Cada comunidade tem um símbolo próprio**, desenhado por código a partir do endereço dela. Nada para enviar e nenhuma imagem para guardar.
 
@@ -44,6 +48,7 @@ A ORBIA é uma plataforma open source de comunidades. Dá para criar e participa
 | Interação | Angular CDK | Arrastar e soltar, menus e diálogos acessíveis |
 | Texto | ngx-markdown e DOMPurify | Markdown escrito por usuários, sem risco de script |
 | Dados | Supabase (PostgreSQL 17) | Contas, API, arquivos e permissões por linha (RLS) |
+| Voz | WebRTC e Supabase Realtime | Conversa direta entre navegadores, sem servidor de áudio |
 | Ícones | Lucide | |
 | Testes | Vitest, Playwright, axe, pgTAP | Lógica, fluxo completo, acessibilidade e regras do banco |
 

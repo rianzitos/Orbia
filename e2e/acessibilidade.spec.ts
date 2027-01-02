@@ -16,6 +16,20 @@ const PUBLIC_PAGES = {
   regras: '/regras',
 };
 
+// Para entrar na sala de voz: um microfone de mentira, liberado sem perguntar.
+test.use({
+  permissions: ['microphone'],
+  launchOptions: {
+    args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'],
+  },
+});
+
+// Os testes rodam juntos, e cada pessoa só pode estar em um lugar da sala por vez.
+const SPEAKERS = {
+  light: { computador: 'bruna', celular: 'davi' },
+  dark: { computador: 'yasmin', celular: 'lia' },
+};
+
 async function expectNoProblems(page: Page, ignore: string[] = []): Promise<void> {
   await expect(page.getByRole('heading').first()).toBeVisible();
   await expect(page.locator('app-loader')).toHaveCount(0);
@@ -69,6 +83,25 @@ for (const theme of ['light', 'dark'] as const) {
     test('notificações', async ({ page }) => {
       await signIn(page, 'yasmin', '/notificacoes');
       await expect(page.getByRole('link', { name: /comentou em/ }).first()).toBeVisible();
+      await expectNoProblems(page);
+    });
+
+    test('sala de voz', async ({ page }, { project }) => {
+      const who = SPEAKERS[theme][project.name as 'computador' | 'celular'];
+      await signIn(page, who, '/c/primeiro-emprego-dev/voz');
+      const enter = page.getByRole('button', { name: 'Entrar na sala' });
+      await expect(enter).toBeVisible();
+      await expectNoProblems(page);
+
+      await enter.click();
+      await page.getByRole('button', { name: 'Desligar microfone' }).click();
+      await expect(page.getByRole('listitem').filter({ hasText: 'Você' })).toBeVisible();
+      await expectNoProblems(page);
+
+      await page.getByRole('link', { name: 'Primeiro emprego dev' }).first().click();
+      await expect(
+        page.getByRole('complementary', { name: 'Sala de voz em andamento' }),
+      ).toBeVisible();
       await expectNoProblems(page);
     });
 

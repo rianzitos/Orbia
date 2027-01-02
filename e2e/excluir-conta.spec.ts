@@ -60,6 +60,7 @@ test('apaga tudo, menos a conversa dos outros, e passa a comunidade adiante', as
   page,
   browser,
 }) => {
+  test.slow(); // dois navegadores e a jornada inteira, do cadastro à exclusão
   const slug = await startTierList(page, 'Some comigo', ['Texto']);
   await page.getByLabel('Imagens para virar itens').setInputFiles([picture('capa.webp')]);
   await moveByMenu(page, 'Capa', 'S');

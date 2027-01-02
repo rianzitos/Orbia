@@ -11,6 +11,7 @@ import { Notice } from '../../shared/notice';
 import { FeedList } from '../feed/feed-list';
 import { SortTabs, sortFromParam } from '../feed/sort-tabs';
 import type { FeedQuery } from '../posts/posts';
+import { VoiceInvite } from '../voice/voice-invite';
 import { Communities } from './communities';
 import { JoinButton } from './join-button';
 
@@ -24,6 +25,7 @@ import { JoinButton } from './join-button';
     Loader,
     Notice,
     MarkdownText,
+    VoiceInvite,
     LucideSettings,
     LucideShield,
   ],
@@ -53,6 +55,8 @@ import { JoinButton } from './join-button';
             </a>
           }
         </div>
+
+        <app-voice-invite class="mt-6 block" [community]="data" />
 
         @if (data.rules) {
           <details class="mt-5">

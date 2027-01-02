@@ -91,7 +91,7 @@ O segundo comando mostra seus projetos. Escolha o que acabou de criar.
 npx supabase db push --remote --dry-run
 ```
 
-Devem aparecer oito arquivos. Agora aplique, junto com os dados de exemplo:
+Devem aparecer nove arquivos. Agora aplique, junto com os dados de exemplo:
 
 ```bash
 npx supabase db push --remote --include-seed
@@ -167,6 +167,8 @@ Abra http://localhost:4200. A página atualiza sozinha quando você salva um arq
 
 Com os dados de exemplo, entre com `demo@orbia.dev` e a senha `orbita123`. Essa conta modera a comunidade "Padaria de bairro", que já tem uma denúncia esperando em `/c/padaria/moderacao`.
 
+Para testar a sala de voz sem chamar ninguém, abra dois navegadores (ou uma janela anônima), entre com `helena@orbia.dev` em um e `tiago@orbia.dev` no outro, e vá em `/c/primeiro-emprego-dev/voz`. Use fone: com os dois no mesmo computador, um microfone escuta o outro.
+
 Mudou o `.env`? Pare e rode `npm start` de novo: os valores entram no código na hora de ligar.
 
 ## 5. Rodar os testes
@@ -225,6 +227,8 @@ As publicações continuam lá e ninguém mais entra nessas contas. Crie a sua p
 | "Sem conexão com o servidor" | A URL está errada, o projeto da nuvem está pausado ou o Docker está fechado |
 | "Você não tem permissão para fazer isso" logo ao abrir | As migrations não foram aplicadas. Repita o passo 3 |
 | `Cannot connect to the Docker daemon` | Abra o Docker Desktop e espere ele terminar de ligar |
+| `O Realtime está desligado` ao aplicar as migrations | Seu banco local foi ligado antes de existir a sala de voz. Rode `npm run db:stop`, `npm run db:start` e aplique de novo. Os dados ficam |
+| O microfone não aparece ao entrar na sala de voz | O navegador só libera em `https` ou em `localhost`. Pelo IP do computador (`http://192.168...`) não funciona |
 | Porta 4200 ocupada | `npm start -- --port 4201` (e libere esse endereço em *Redirect URLs*) |
 | Porta 54321 ou 54322 ocupada | Outro projeto Supabase está ligado: `npx supabase stop --all` |
 | O e-mail não chega (nuvem) | É o limite do e-mail padrão. Veja o item 5 do caminho A |

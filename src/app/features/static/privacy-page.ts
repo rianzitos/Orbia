@@ -45,6 +45,26 @@ import { RouterLink } from '@angular/router';
         a sua, a versão da outra pessoa continua no ar, sem o link para você.
       </p>
 
+      <h2>Sala de voz</h2>
+      <p>
+        A voz vai direto de um aparelho para o outro. Ela não passa pela ORBIA, e não gravamos nada.
+      </p>
+      <ul>
+        <li>
+          Para isso funcionar, os aparelhos trocam endereços. Quem está na sala com você pode
+          descobrir o seu IP, que mostra a cidade aproximada e o provedor de internet.
+        </li>
+        <li>
+          O banco entrega esses endereços e apaga em seguida. Um servidor da Cloudflare também vê o
+          seu IP, porque é ele que conta ao seu navegador qual é.
+        </li>
+        <li>
+          Quem participa da comunidade vê que você está na sala. Quando você sai, isso se apaga.
+          Guardamos por pouco tempo a hora em que você entrou, só para limitar abuso.
+        </li>
+        <li>Se a moderação tira alguém da sala, a decisão fica no registro dela.</li>
+      </ul>
+
       <h2>No seu navegador</h2>
       <p>
         Guardamos a sua sessão, para você não precisar entrar toda vez, e o tema claro ou escuro que

@@ -73,8 +73,10 @@
     }
   },
 
+  // Só a sala de voz usa: é por aqui que o banco avisa na hora quem entrou e quem ligou.
+  "realtime": { "enabled": true },
+
   // Serviços que o ORBIA não usa: desligados para o ambiente subir mais rápido.
-  "realtime": { "enabled": false },
   "edge_runtime": { "enabled": false },
   "analytics": { "enabled": false }
 }
