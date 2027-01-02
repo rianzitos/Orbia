@@ -55,14 +55,20 @@ const SHOWN = 4;
       margin-left: -0.875rem;
     }
     .mic {
+      position: relative;
       display: grid;
       place-items: center;
       width: 2.5rem;
       height: 2.5rem;
+      color: var(--soft);
+    }
+    /* O anel aberto da marca: um convite. Separado, para o corte não pegar o microfone. */
+    .mic::before {
+      content: '';
+      position: absolute;
+      inset: 0;
       border: 2px solid var(--line);
       border-radius: 50%;
-      color: var(--soft);
-      /* O anel aberto da marca: um convite. */
       mask: conic-gradient(from 72deg, transparent 26deg, #000 27deg);
     }
     .mic svg {
