@@ -47,6 +47,8 @@ export class Session {
   readonly profile = computed<Profile | null>(() =>
     this.profileResource.hasValue() ? this.profileResource.value() : null,
   );
+  /** Sem isto, profile() nulo por falha e por "ainda carregando" seriam iguais para a tela. */
+  readonly profileFailed = computed(() => this.profileResource.status() === 'error');
 
   constructor() {
     this.ready = new Promise((resolve) => {
@@ -115,7 +117,7 @@ export class Session {
     }
   }
 
-  /** Chamado depois de editar o perfil, para o menu refletir a mudança. */
+  /** Depois de editar o perfil, para o menu refletir a mudança, ou para tentar de novo. */
   refreshProfile(): void {
     this.profileResource.reload();
   }
