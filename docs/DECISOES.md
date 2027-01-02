@@ -20,6 +20,12 @@ Por que as coisas são como são. Cada item diz o que foi escolhido, o motivo e 
 
 **A moderação não vê quem denunciou.** O banco não entrega essa coluna para ninguém, nem pela API. Protege quem denuncia e evita retaliação.
 
+**Excluir a conta deixa a pessoa escolher o que fica.** O padrão é deixar as publicações no ar como "Usuário excluído", porque uma conversa sem metade das falas não serve para ninguém. Quem quiser apaga tudo. Nos dois casos, perfil, foto, e-mail e votos somem.
+
+**Ninguém apaga o que os outros escreveram.** Mesmo em "Apagar tudo", onde outra pessoa respondeu fica um aviso no lugar do texto. Essas publicações vazias saem do feed e da busca, e só quem tem o link chega até elas.
+
+**Comunidade não fica sem responsável.** Passa para quem modera ou, sem moderação, para quem participa há mais tempo, e a pessoa é avisada. Sem ninguém, a próxima a entrar assume. Vazia, some.
+
 **As regras do site valem por cima das da comunidade.** Cada comunidade escreve só o que é próprio dela. O texto mora no código (`features/rules/rules.ts`), e não no banco: mudar uma regra passa por revisão e fica no histórico do Git.
 
 **O aceite guarda a versão das regras.** A data do texto vai junto com a conta, para saber o que a pessoa leu. *Limite:* a exigência está no formulário, não no banco; quem cria a conta direto pela API passa sem aceitar.
@@ -29,6 +35,8 @@ Por que as coisas são como são. Cada item diz o que foi escolhido, o motivo e 
 **Sem back-end próprio.** O Supabase gera a API, e as regras vivem no Postgres. Menos código para manter e a regra vale para qualquer cliente. *O que se perde:* a lógica em SQL exige saber SQL, e tarefas longas pediriam Edge Functions.
 
 **GRANT por coluna, além da RLS.** RLS decide a linha, não a coluna. Sem o GRANT, alguém poderia editar a própria publicação e colocar 9999 votos nela.
+
+**Conteúdo sem autor é `null`, não um perfil "fantasma".** Um perfil anônimo por pessoa ainda ligaria uma publicação à outra. Com nulo, isso não acontece. *Limite:* o endereço das imagens que ficam no ar leva o código da conta antiga, então duas imagens da mesma pessoa ainda podem ser relacionadas. Quem não quer isso escolhe "Apagar tudo". *O cuidado que isso pede:* em SQL, `author_id <> eu` com nulo não dá verdadeiro nem falso, e uma checagem escrita assim deixaria qualquer um editar. Por isso `is distinct from`, com teste.
 
 **Contadores guardados, mantidos por trigger.** Ver [capítulo 4](aprender/4-supabase.md#triggers-o-que-acontece-junto). *O que se perde:* uma publicação muito votada no mesmo segundo faz uma pequena fila naquela linha.
 
@@ -76,14 +84,15 @@ Por que as coisas são como são. Cada item diz o que foi escolhido, o motivo e 
 
 **Markdown com lista do que pode.** Ver [capítulo 3](aprender/3-interface.md#segurança-no-texto-dos-outros).
 
+**Excluir a conta pede a senha, e quem confere é o banco.** O token de acesso diz quando a senha foi digitada, e `delete_account()` só aceita até dez minutos. Um computador esquecido aberto não basta. *Limite:* as imagens são apagadas pelo navegador, um passo antes, porque o Storage não deixa apagar por SQL.
+
 **Limite de frequência no banco.** Publicar, comentar, denunciar e criar comunidade têm teto por tempo. Não segura um ataque grande; segura o abuso comum.
 
 ## O que ficou de fora
 
 Em ordem do que faria mais diferença:
 
-1. **Excluir a própria conta.** Hoje depende de quem mantém o site.
-2. **Aviso fora do site**, por e-mail ou no celular. Hoje só o sininho avisa.
-3. **Página gerada no servidor (SSR).** Melhoraria buscadores e a prévia do link em outras redes.
-4. **Voto em comentário** e publicações salvas.
-5. **Testes de carga.** O desenho foi feito para crescer, mas isso não foi medido.
+1. **Aviso fora do site**, por e-mail ou no celular. Hoje só o sininho avisa.
+2. **Página gerada no servidor (SSR).** Melhoraria buscadores e a prévia do link em outras redes.
+3. **Voto em comentário** e publicações salvas.
+4. **Testes de carga.** O desenho foi feito para crescer, mas isso não foi medido.

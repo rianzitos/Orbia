@@ -1,7 +1,9 @@
 import { Component } from '@angular/core';
+import { RouterLink } from '@angular/router';
 
 @Component({
   selector: 'app-privacy-page',
+  imports: [RouterLink],
   template: `
     <article class="page-column prose">
       <h1 class="!text-2xl !font-extrabold">O que guardamos sobre você</h1>
@@ -52,7 +54,13 @@ import { Component } from '@angular/core';
       <h2>Apagar</h2>
       <p>
         Você pode excluir suas publicações e comentários quando quiser. Para apagar a conta inteira,
-        fale com quem mantém este site: tudo o que é seu é apagado junto.
+        vá em <a class="link" routerLink="/conta/excluir">Excluir a conta</a>. Perfil, foto, e-mail
+        e votos somem na hora.
+      </p>
+      <p>
+        O que você escreveu pode ficar no ar sem o seu nome ou ser apagado junto, e quem escolhe é
+        você. Mesmo apagando tudo, as respostas das outras pessoas continuam, com um aviso no lugar
+        do seu texto.
       </p>
     </article>
   `,

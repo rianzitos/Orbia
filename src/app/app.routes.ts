@@ -75,6 +75,13 @@ export const routes: Routes = [
         loadComponent: () => import('./features/profile/account-page').then((m) => m.AccountPage),
       },
       {
+        path: 'conta/excluir',
+        title: 'Excluir a conta',
+        canActivate: [requireAccount],
+        loadComponent: () =>
+          import('./features/profile/delete-account-page').then((m) => m.DeleteAccountPage),
+      },
+      {
         path: 'notificacoes',
         title: 'Notificações',
         canActivate: [requireAccount],

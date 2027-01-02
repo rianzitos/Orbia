@@ -91,7 +91,7 @@ O segundo comando mostra seus projetos. Escolha o que acabou de criar.
 npx supabase db push --remote --dry-run
 ```
 
-Devem aparecer sete arquivos. Agora aplique, junto com os dados de exemplo:
+Devem aparecer oito arquivos. Agora aplique, junto com os dados de exemplo:
 
 ```bash
 npx supabase db push --remote --include-seed

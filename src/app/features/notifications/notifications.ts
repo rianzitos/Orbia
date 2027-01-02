@@ -1,4 +1,5 @@
 import { Service, inject, signal } from '@angular/core';
+import type { Database } from '../../core/database.types';
 import { toAppError, unwrap } from '../../core/errors';
 import type { Person } from '../../core/models';
 import { SUPABASE } from '../../core/supabase';
@@ -6,26 +7,46 @@ import { SUPABASE } from '../../core/supabase';
 interface Happening {
   /** Não muda entre um carregamento e outro. Um voto novo no mesmo grupo gera outra chave. */
   key: string;
-  postId: string;
-  postTitle: string;
   happenedAt: string;
   isNew: boolean;
 }
 
 export interface CommentNotification extends Happening {
   kind: 'comment' | 'reply';
+  postId: string;
+  postTitle: string;
   commentId: string;
   excerpt: string;
-  actor: Person;
+  actorName: string;
+  /** Nulo quando quem escreveu excluiu a conta. */
+  actor: Person | null;
 }
 
 /** Os votos a favor de uma publicação, somados. O voto é privado, então não há um nome aqui. */
 export interface VotesNotification extends Happening {
   kind: 'votes';
+  postId: string;
+  postTitle: string;
   voteCount: number;
 }
 
-export type Notification = CommentNotification | VotesNotification;
+/** Quem cuidava da comunidade excluiu a conta, e ela passou para você. */
+export interface OwnerNotification extends Happening {
+  kind: 'owner';
+  communitySlug: string;
+  communityName: string;
+}
+
+export type Notification = CommentNotification | VotesNotification | OwnerNotification;
+
+// O gerador não sabe quais colunas de uma função podem vir nulas. Sem dizer aqui, o
+// TypeScript acharia que todo comentário tem autor.
+type Row = Omit<
+  Database['public']['Functions']['my_notifications']['Returns'][number],
+  'actor_username'
+> & {
+  actor_username: string | null;
+};
 
 @Service()
 export class Notifications {
@@ -53,32 +74,13 @@ export class Notifications {
 
   /** As mais novas primeiro. Carregar já marca como visto. */
   async open(): Promise<Notification[]> {
-    const rows = unwrap(await this.db.rpc('my_notifications'));
-    const list = rows.map((row): Notification => {
-      const key = `${row.comment_id ?? row.post_id} ${row.happened_at}`;
+    const rows: Row[] = unwrap(await this.db.rpc('my_notifications'));
+    const list = rows.map((row) => {
+      const key = `${row.comment_id ?? row.post_id ?? row.community_slug} ${row.happened_at}`;
       if (row.is_new) {
         this.unopened.add(key);
       }
-      const shared = {
-        key,
-        postId: row.post_id,
-        postTitle: row.post_title,
-        happenedAt: row.happened_at,
-        isNew: this.unopened.has(key),
-      };
-      return row.kind === 'votes'
-        ? { ...shared, kind: 'votes', voteCount: row.vote_count }
-        : {
-            ...shared,
-            kind: row.kind === 'reply' ? 'reply' : 'comment',
-            commentId: row.comment_id,
-            excerpt: row.excerpt,
-            actor: {
-              username: row.actor_username,
-              display_name: row.actor_name,
-              avatar_path: row.actor_avatar_path,
-            },
-          };
+      return toNotification(row, key, this.unopened.has(key));
     });
     if (rows[0]?.is_new) {
       void this.markSeen(rows[0].happened_at);
@@ -106,5 +108,38 @@ export class Notifications {
       console.error(toAppError(error)); // a lista abriu; o sininho acerta na próxima
     }
     await this.refresh();
+  }
+}
+
+function toNotification(row: Row, key: string, isNew: boolean): Notification {
+  const shared = { key, isNew, happenedAt: row.happened_at };
+  const post = { postId: row.post_id, postTitle: row.post_title };
+  switch (row.kind) {
+    case 'owner':
+      return {
+        ...shared,
+        kind: 'owner',
+        communitySlug: row.community_slug,
+        communityName: row.community_name,
+      };
+    case 'votes':
+      return { ...shared, ...post, kind: 'votes', voteCount: row.vote_count };
+    default:
+      return {
+        ...shared,
+        ...post,
+        kind: row.kind === 'reply' ? 'reply' : 'comment',
+        commentId: row.comment_id,
+        excerpt: row.excerpt,
+        actorName: row.actor_name,
+        actor:
+          row.actor_username === null
+            ? null
+            : {
+                username: row.actor_username,
+                display_name: row.actor_name,
+                avatar_path: row.actor_avatar_path,
+              },
+      };
   }
 }

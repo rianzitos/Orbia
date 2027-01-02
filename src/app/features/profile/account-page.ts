@@ -105,6 +105,12 @@ import { usernameFree } from './username-free';
           e-mail.
         </p>
         <a class="btn btn-line mt-4" routerLink="/nova-senha">Trocar senha</a>
+
+        <h2 class="mt-14 text-xl">Sair de vez</h2>
+        <p class="mt-2 max-w-prose text-soft">
+          Você escolhe se o que publicou fica no ar sem o seu nome ou se some junto.
+        </p>
+        <a class="btn btn-line mt-4" routerLink="/conta/excluir">Excluir a conta</a>
       } @else {
         <app-loader />
       }

@@ -3,7 +3,10 @@ import { toAppError, unwrap } from '../../core/errors';
 import type { CommentRow, Person } from '../../core/models';
 import { SUPABASE } from '../../core/supabase';
 
-export type PostComment = Omit<CommentRow, 'post_id' | 'reply_to_id'> & { author: Person };
+export type PostComment = Omit<CommentRow, 'post_id' | 'reply_to_id'> & {
+  /** Nulo quando quem escreveu excluiu a conta. */
+  author: Person | null;
+};
 
 /** Um comentário com as respostas penduradas nele. */
 export interface CommentNode extends PostComment {
@@ -12,7 +15,7 @@ export interface CommentNode extends PostComment {
 
 const COLUMNS =
   'id, author_id, parent_comment_id, depth, body, created_at, updated_at, deleted_at, removed_at, ' +
-  'author:profiles!inner(username, display_name, avatar_path)';
+  'author:profiles(username, display_name, avatar_path)';
 
 @Service()
 export class Comments {

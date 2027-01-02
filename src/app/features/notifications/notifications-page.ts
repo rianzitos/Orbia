@@ -4,15 +4,16 @@ import { LucideChevronUp } from '@lucide/angular';
 import { toAppError } from '../../core/errors';
 import { Session } from '../../core/session';
 import { Avatar } from '../../shared/avatar';
+import { CommunityGlyph } from '../../shared/community-glyph';
 import { plainText, plural } from '../../shared/format';
 import { Loader } from '../../shared/loader';
 import { Notice } from '../../shared/notice';
 import { TimeAgo } from '../../shared/time-ago';
-import { Notifications } from './notifications';
+import { type Notification, Notifications } from './notifications';
 
 @Component({
   selector: 'app-notifications-page',
-  imports: [RouterLink, Avatar, TimeAgo, Loader, Notice, LucideChevronUp],
+  imports: [RouterLink, Avatar, CommunityGlyph, TimeAgo, Loader, Notice, LucideChevronUp],
   template: `
     <div class="page-column">
       <div class="flex min-h-11 flex-wrap items-center justify-between gap-3">
@@ -40,29 +41,41 @@ import { Notifications } from './notifications';
                 <li>
                   <a
                     class="entry"
-                    [routerLink]="['/p', item.postId]"
-                    [fragment]="item.kind === 'votes' ? undefined : 'comentario-' + item.commentId"
+                    [routerLink]="linkOf(item)"
+                    [fragment]="'commentId' in item ? 'comentario-' + item.commentId : undefined"
                     (click)="notifications.follow(item)"
                   >
-                    @if (item.kind === 'votes') {
-                      <span class="votes" aria-hidden="true"><svg lucideChevronUp></svg></span>
-                      <p>
-                        <strong>{{ plural(item.voteCount, 'voto') }} a favor</strong> em “{{
-                          item.postTitle
-                        }}”
-                        <app-time-ago class="when" [date]="item.happenedAt" />
-                      </p>
-                    } @else {
-                      <app-avatar class="face" [person]="item.actor" />
-                      <div class="min-w-0">
-                        <p>
-                          <strong>{{ item.actor.display_name }}</strong>
-                          {{ item.kind === 'reply' ? 'respondeu você em' : 'comentou em' }}
-                          “{{ item.postTitle }}”
-                          <app-time-ago class="when" [date]="item.happenedAt" />
+                    @switch (item.kind) {
+                      @case ('votes') {
+                        <span class="votes" aria-hidden="true"><svg lucideChevronUp></svg></span>
+                        <p class="self-center">
+                          <strong>{{ plural(item.voteCount, 'voto') }} a favor</strong> em “{{
+                            item.postTitle
+                          }}” <app-time-ago class="when" [date]="item.happenedAt" />
                         </p>
-                        <p class="excerpt">{{ plainText(item.excerpt) }}</p>
-                      </div>
+                      }
+                      @case ('owner') {
+                        <app-community-glyph class="face" [slug]="item.communitySlug" />
+                        <div>
+                          <p>
+                            Você agora é responsável por <strong>{{ item.communityName }}</strong>
+                            <app-time-ago class="when" [date]="item.happenedAt" />
+                          </p>
+                          <p class="text-soft">Quem cuidava da comunidade excluiu a conta.</p>
+                        </div>
+                      }
+                      @default {
+                        <app-avatar class="face" [person]="item.actor" />
+                        <div class="min-w-0">
+                          <p>
+                            <strong>{{ item.actorName }}</strong>
+                            {{ item.kind === 'reply' ? 'respondeu você em' : 'comentou em' }}
+                            “{{ item.postTitle }}”
+                            <app-time-ago class="when" [date]="item.happenedAt" />
+                          </p>
+                          <p class="excerpt">{{ plainText(item.excerpt) }}</p>
+                        </div>
+                      }
                     }
                   </a>
                 </li>
@@ -115,9 +128,6 @@ import { Notifications } from './notifications';
       width: 1.25rem;
       height: 1.25rem;
     }
-    .votes + p {
-      align-self: center;
-    }
     .when {
       margin-left: 0.25rem;
       font-size: var(--text-sm);
@@ -140,6 +150,10 @@ export class NotificationsPage {
 
   protected readonly plural = plural;
   protected readonly plainText = plainText;
+
+  protected linkOf(item: Notification): string[] {
+    return item.kind === 'owner' ? ['/c', item.communitySlug] : ['/p', item.postId];
+  }
 
   protected readonly list = resource({
     params: () => this.session.userId() ?? undefined,

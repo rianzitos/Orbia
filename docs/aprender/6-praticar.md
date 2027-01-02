@@ -22,7 +22,7 @@ Faça cada um em um branch, com commit e pull request, mesmo trabalhando só. É
 
 7. **Publicações salvas.** Tabela, políticas, testes do banco, serviço, botão e uma página. Passa por tudo o que você leu. Se só fizer um exercício, faça este.
 8. **Voto em comentário.** Parece com o 7, mas pense: uma tabela nova ou a mesma `votes`? Escreva sua escolha em `docs/DECISOES.md`.
-9. **Excluir a própria conta.** Ainda não existe. O que acontece com as comunidades da pessoa? Decidir isso é mais difícil que programar.
+9. **Marcar uma notificação como não lida.** Hoje o banco só guarda quando a pessoa olhou pela última vez. O que precisa mudar nas tabelas? Decidir isso é mais difícil que programar.
 
 ### Recomeçar do zero
 
@@ -85,7 +85,7 @@ O da edição de tier list, em que um `effect` lia um signal sem querer e desfaz
 <details>
 <summary><strong>O que você faria diferente?</strong></summary>
 
-Tenha uma resposta sua. Algumas honestas: as notificações só aparecem dentro do site; a busca traz só os 20 primeiros resultados; o site não é gerado no servidor, então buscadores veem menos; falta excluir a conta. Reconhecer limite conta a favor.
+Tenha uma resposta sua. Algumas honestas: as notificações só aparecem dentro do site; a busca traz só os 20 primeiros resultados; o site não é gerado no servidor, então buscadores veem menos; nada foi medido com muita gente ao mesmo tempo. Reconhecer limite conta a favor.
 </details>
 
 <details>

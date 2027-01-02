@@ -19,13 +19,6 @@ article:focus {
   box-shadow: 0 0 0 0.5rem var(--panel);
 }
 
-.ghost {
-  width: var(--face);
-  height: var(--face);
-  border-radius: 50%;
-  border: 2px dashed var(--line);
-}
-
 /* A resposta sai da órbita de quem ela responde: uma linha desce do rosto, passa pelo
    comentário e curva até o rosto da resposta. */
 .answered {

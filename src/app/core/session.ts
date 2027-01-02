@@ -29,6 +29,11 @@ export class Session {
   readonly email = computed(() => this.user()?.email ?? '');
   readonly isSignedIn = computed(() => this.userId() !== null);
 
+  /** Visitante e quem excluiu a conta são ambos null, e um não é dono do que o outro deixou. */
+  isMe(personId: string | null): boolean {
+    return personId !== null && personId === this.userId();
+  }
+
   // Recarrega sozinho sempre que userId muda: entrou, saiu ou trocou de conta.
   private readonly profileResource = resource({
     params: () => this.userId() ?? undefined,

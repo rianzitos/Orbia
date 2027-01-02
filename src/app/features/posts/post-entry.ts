@@ -3,6 +3,7 @@ import { RouterLink } from '@angular/router';
 import { LucideCornerDownRight } from '@lucide/angular';
 import { Images } from '../../core/images';
 import type { FeedPost } from '../../core/models';
+import { AuthorName } from '../../shared/author-name';
 import { CommunityGlyph } from '../../shared/community-glyph';
 import { plainText, plural } from '../../shared/format';
 import { TimeAgo } from '../../shared/time-ago';
@@ -15,6 +16,7 @@ import { VoteRing } from './vote-ring';
   selector: 'app-post-entry',
   imports: [
     RouterLink,
+    AuthorName,
     VoteRing,
     CommunityGlyph,
     TimeAgo,
@@ -34,9 +36,8 @@ import { VoteRing } from './vote-ring';
             </a>
           }
           <span>
-            <a class="hover:underline" [routerLink]="['/u', post().author_username]">{{
-              post().author_name
-            }}</a>, <app-time-ago [date]="post().created_at" />
+            <app-author-name [username]="post().author_username" [name]="post().author_name" />,
+            <app-time-ago [date]="post().created_at" />
           </span>
           @if (post().origin; as origin) {
             <span>

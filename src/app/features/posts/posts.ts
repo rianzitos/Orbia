@@ -66,7 +66,7 @@ const SORT_COLUMN = {
 const FEED_COLUMNS =
   'id, type, title, excerpt, is_truncated, image_path, image_width, image_height, image_alt, ' +
   'up_count, down_count, score, comment_count, hot_rank, created_at, updated_at, removed_at, ' +
-  'community_id, community_slug, community_name, author_id, author_username, author_name, ' +
+  'deleted_at, community_id, community_slug, community_name, author_id, author_username, author_name, ' +
   'author_avatar_path, my_vote, in_my_orbit, tiers, origin';
 
 @Service()
@@ -84,6 +84,7 @@ export class Posts {
       .from('feed_posts')
       .select(FEED_COLUMNS)
       .is('removed_at', null)
+      .is('deleted_at', null) // sobrou só a conversa, que não é novidade para o feed
       .order(column, { ascending: false })
       .order('id', { ascending: false })
       .limit(PAGE_SIZE);
