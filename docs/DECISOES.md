@@ -54,6 +54,8 @@ Por que as coisas são como são. Cada item diz o que foi escolhido, o motivo e 
 
 **Id criado no navegador.** Tentar de novo depois de uma falha não duplica a publicação.
 
+**O `vercel.json` usa `routes`, e não `rewrites`.** A Vercel soma às regras do projeto uma dela para Angular, que responde a página inicial para qualquer endereço, até para um arquivo que não existe. O navegador guardaria essa resposta errada por um ano. Só com `routes` dá para responder 404 antes. *O que se perde:* é o formato antigo da Vercel, mais difícil de ler.
+
 **`resource()` para carregar e `FeedStore` para o que cresce.** `resource` troca o valor inteiro, e o feed precisa somar páginas.
 
 **Reactive Forms.** É o que a especificação pede e o que o mercado usa. *Próximo passo natural:* Signal Forms.
