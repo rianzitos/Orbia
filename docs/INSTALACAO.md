@@ -91,7 +91,7 @@ O segundo comando mostra seus projetos. Escolha o que acabou de criar.
 npx supabase db push --remote --dry-run
 ```
 
-Devem aparecer nove arquivos. Agora aplique, junto com os dados de exemplo:
+Devem aparecer dez arquivos. Agora aplique, junto com os dados de exemplo:
 
 ```bash
 npx supabase db push --remote --include-seed
@@ -229,6 +229,7 @@ As publicações continuam lá e ninguém mais entra nessas contas. Crie a sua p
 | `Cannot connect to the Docker daemon` | Abra o Docker Desktop e espere ele terminar de ligar |
 | `O Realtime está desligado` ao aplicar as migrations | Seu banco local foi ligado antes de existir a sala de voz. Rode `npm run db:stop`, `npm run db:start` e aplique de novo. Os dados ficam |
 | O microfone não aparece ao entrar na sala de voz | O navegador só libera em `https` ou em `localhost`. Pelo IP do computador (`http://192.168...`) não funciona |
+| "Seu perfil não carregou" em toda tentativa | A conta existe, mas está sem perfil no banco. Aplique as migrations (`npx supabase migration up`, ou `db push --remote` na nuvem): a última recria o que falta |
 | Porta 4200 ocupada | `npm start -- --port 4201` (e libere esse endereço em *Redirect URLs*) |
 | Porta 54321 ou 54322 ocupada | Outro projeto Supabase está ligado: `npx supabase stop --all` |
 | O e-mail não chega (nuvem) | É o limite do e-mail padrão. Veja o item 5 do caminho A |
