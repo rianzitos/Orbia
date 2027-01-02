@@ -1,0 +1,21 @@
+{
+  "name": "ORBIA",
+  "short_name": "ORBIA",
+  "description": "Comunidades, conversas e tier lists. Encontre a sua órbita.",
+  "lang": "pt-BR",
+  "id": "/",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f9fafb",
+  "theme_color": "#f9fafb",
+  "icons": [
+    { "src": "/brand/orbia-icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/brand/orbia-icon-512.png", "sizes": "512x512", "type": "image/png" },
+    {
+      "src": "/brand/orbia-icon-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

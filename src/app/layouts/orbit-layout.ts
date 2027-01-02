@@ -9,11 +9,12 @@ import { CommunityGlyph } from '../shared/community-glyph';
 import { plural } from '../shared/format';
 import { Dial, type DialItem } from './dial';
 import { OrbitContext } from './orbit-context';
+import { SiteFooter } from './site-footer';
 
 /** Páginas com o disco: feed, comunidade, publicação, explorar e busca. */
 @Component({
   selector: 'app-orbit-layout',
-  imports: [RouterOutlet, RouterLink, Dial, CommunityBanner, CommunityGlyph],
+  imports: [RouterOutlet, RouterLink, Dial, CommunityBanner, CommunityGlyph, SiteFooter],
   template: `
     <app-dial [items]="items()" [activeKey]="activeKey()" [style.--disc]="disc()">
       <!-- Ao lado do conteúdo, o disco fica só com a cor, e o banner vai para cima do título. -->
@@ -52,13 +53,24 @@ import { OrbitContext } from './orbit-context';
     <main id="conteudo" tabindex="-1">
       <router-outlet />
     </main>
+    <footer>
+      <app-site-footer />
+    </footer>
   `,
   styles: `
-    main {
+    main,
+    footer {
       max-width: 46rem;
       margin-inline: auto;
-      padding: 1.5rem 1.25rem 6rem;
+      padding: 1.5rem 1.25rem 3rem;
+    }
+    main {
+      /* O rodapé começa fora da tela: ele não pula enquanto a página carrega. */
+      min-height: 100dvh;
       outline: none;
+    }
+    footer {
+      padding-bottom: 6rem;
     }
 
     .center {
@@ -124,11 +136,14 @@ import { OrbitContext } from './orbit-context';
     }
 
     @media (min-width: 68rem) {
-      main {
+      main,
+      footer {
         /* Mesma conta do dial.css: onde o disco e os nomes terminam. */
         --visible: calc(clamp(18rem, 47vh, 31rem) * 0.62);
         margin-left: calc(var(--visible) + 13.5rem);
         margin-right: 2rem;
+      }
+      main {
         padding-top: 2.5rem;
       }
       .center {
