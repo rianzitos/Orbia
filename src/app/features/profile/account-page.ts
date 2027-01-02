@@ -7,6 +7,7 @@ import type { Person } from '../../core/models';
 import { Session } from '../../core/session';
 import { Avatar } from '../../shared/avatar';
 import { Loader } from '../../shared/loader';
+import { Notice } from '../../shared/notice';
 import { Toasts } from '../../shared/toasts';
 import { canSubmit, fieldError, trimmedMin, usernamePattern } from '../../shared/validators';
 import { Profiles } from './profiles';
@@ -14,7 +15,7 @@ import { usernameFree } from './username-free';
 
 @Component({
   selector: 'app-account-page',
-  imports: [ReactiveFormsModule, RouterLink, Avatar, Loader],
+  imports: [ReactiveFormsModule, RouterLink, Avatar, Loader, Notice],
   template: `
     <div class="page-column">
       <h1 class="text-2xl">Editar perfil</h1>
@@ -111,6 +112,13 @@ import { usernameFree } from './username-free';
           Você escolhe se o que publicou fica no ar sem o seu nome ou se some junto.
         </p>
         <a class="btn btn-line mt-4" routerLink="/conta/excluir">Excluir a conta</a>
+      } @else if (session.profileFailed()) {
+        <app-notice
+          heading="Seu perfil não carregou"
+          [text]="'Você entrou com ' + session.email() + ', mas o perfil desta conta não veio.'"
+          [retryable]="true"
+          (retry)="session.refreshProfile()"
+        />
       } @else {
         <app-loader />
       }
