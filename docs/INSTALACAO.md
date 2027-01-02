@@ -213,10 +213,21 @@ Em outra hospedagem: o comando de build é `npm run build`, a pasta é `dist/orb
 As publicações de exemplo deixam o site com cara de habitado, mas a senha delas está neste repositório. No painel do Supabase, em **SQL Editor**:
 
 ```sql
-update auth.users set encrypted_password = '' where email like '%@orbia.dev';
+update auth.users set encrypted_password = '', banned_until = '2100-01-01' where email like '%@orbia.dev';
 ```
 
-As publicações continuam lá e ninguém mais entra nessas contas. Crie a sua pelo site.
+As publicações continuam lá e ninguém mais entra nessas contas, nem pedindo para recuperar a senha.
+
+Crie a sua conta pelo site. As comunidades de exemplo ficaram sem ninguém para cuidar delas, então passe a moderação para você, trocando `seu_usuario`:
+
+```sql
+insert into public.community_members (community_id, user_id, role)
+select c.id, p.id, 'moderator'
+from public.communities c, public.profiles p
+where p.username = 'seu_usuario'
+  and c.creator_id in (select id from auth.users where email like '%@orbia.dev')
+on conflict (community_id, user_id) do update set role = 'moderator' where community_members.role = 'member';
+```
 
 ## 7. Quando algo dá errado
 

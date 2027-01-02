@@ -21,6 +21,8 @@ const AUTH_MESSAGES: Record<string, string> = {
   user_already_exists: 'Já existe uma conta com este e-mail. Tente entrar.',
   email_exists: 'Já existe uma conta com este e-mail. Tente entrar.',
   email_address_invalid: 'Este e-mail não é aceito. Confira se está escrito certo.',
+  // O servidor de e-mail que vem com o Supabase só entrega para quem cuida do projeto.
+  email_address_not_authorized: 'Este site ainda não consegue enviar e-mails para esse endereço.',
   weak_password: 'Senha fraca. Use pelo menos 8 caracteres, com letras e números.',
   same_password: 'A senha nova precisa ser diferente da atual.',
   over_email_send_rate_limit:

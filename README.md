@@ -7,6 +7,8 @@
 
 <p align="center">Comunidades, conversas e tier lists. Encontre a sua órbita.</p>
 
+<p align="center"><strong><a href="https://orbia-six.vercel.app">Abrir o site</a></strong></p>
+
 ![Página da comunidade Padaria de bairro: um disco laranja à esquerda com as comunidades presas ao aro e, à direita, o banner da mesma cor, o nome da comunidade e uma tier list desenhada em órbitas](docs/imagens/comunidade.webp)
 
 A ORBIA é uma plataforma open source de comunidades. Dá para criar e participar de comunidades, publicar texto, imagem ou tier list, votar, comentar, conversar por voz e moderar.
