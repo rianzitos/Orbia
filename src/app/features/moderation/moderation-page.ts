@@ -3,6 +3,7 @@ import { RouterLink } from '@angular/router';
 import { toAppError } from '../../core/errors';
 import type { CommunityRole, ModerationAction, QueueItem } from '../../core/models';
 import { Session } from '../../core/session';
+import { DELETED_PERSON } from '../../shared/author-name';
 import { Avatar } from '../../shared/avatar';
 import { plural } from '../../shared/format';
 import { Loader } from '../../shared/loader';
@@ -69,9 +70,11 @@ const ACTION_NAMES: Record<Exclude<ModerationAction, 'set_role'>, string> = {
                   }
                   <p class="mt-2 text-sm text-soft">
                     Escrito por
-                    <a class="link" [routerLink]="['/u', item.author_username]">{{
-                      '@' + item.author_username
-                    }}</a>.
+                    @if (item.author_username; as handle) {
+                      <a class="link" [routerLink]="['/u', handle]">{{ '@' + handle }}</a>.
+                    } @else {
+                      {{ deletedPerson }}.
+                    }
                     <a class="link" [routerLink]="['/p', item.post_id]">Ver na página</a>
                   </p>
                   <div class="mt-4 flex flex-wrap gap-2">
@@ -109,7 +112,7 @@ const ACTION_NAMES: Record<Exclude<ModerationAction, 'set_role'>, string> = {
             @for (entry of log.value(); track entry.id) {
               <li class="entry">
                 <p>
-                  <strong>{{ entry.moderator?.display_name ?? 'Conta apagada' }}</strong>
+                  <strong>{{ whoDid(entry) }}</strong>
                   {{ describe(entry) }}
                   <span class="text-soft"><app-time-ago [date]="entry.created_at" /></span>
                 </p>
@@ -207,6 +210,7 @@ export class ModerationPage {
   readonly slug = input.required<string>();
 
   protected readonly roleNames = ROLE_NAMES;
+  protected readonly deletedPerson = DELETED_PERSON;
   protected readonly busy = signal(false);
 
   protected readonly community = resource({
@@ -246,11 +250,20 @@ export class ModerationPage {
     return item.reasons.map(reasonLabel).join(', ');
   }
 
+  /** Ninguém passa uma comunidade adiante: quem herda é que aparece. */
+  protected whoDid(entry: LogEntry): string {
+    return entry.reason === 'owner' && entry.action === 'set_role'
+      ? this.memberName(entry.target_id)
+      : (entry.moderator?.display_name ?? DELETED_PERSON);
+  }
+
   protected describe(entry: LogEntry): string {
     if (entry.action === 'set_role') {
-      const member = this.members.value()?.find(({ person }) => person.id === entry.target_id);
+      if (entry.reason === 'owner') {
+        return 'passou a ser responsável pela comunidade';
+      }
       const role = entry.reason === 'moderator' ? 'moderação' : 'participante';
-      return `mudou ${member?.person.display_name ?? 'alguém'} para ${role}`;
+      return `mudou ${this.memberName(entry.target_id)} para ${role}`;
     }
     const target = entry.target_type === 'comment' ? 'um comentário' : 'uma publicação';
     return `${ACTION_NAMES[entry.action]} ${target}`;
@@ -290,6 +303,11 @@ export class ModerationPage {
           : `${member.person.display_name} deixou a moderação.`,
       );
     });
+  }
+
+  private memberName(id: string): string {
+    const member = this.members.value()?.find(({ person }) => person.id === id);
+    return member?.person.display_name ?? 'alguém que já saiu';
   }
 
   private async run(action: () => Promise<void>): Promise<void> {

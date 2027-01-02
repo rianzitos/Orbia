@@ -127,7 +127,7 @@ export class Images {
 }
 
 /** O Storage responde em inglês. Só a falta de internet tem um aviso próprio. */
-function storageError(error: Error, message: string): AppError {
+export function storageError(error: Error, message: string): AppError {
   return /failed to fetch|network/i.test(error.message)
     ? toAppError(error)
     : new AppError(message, 'unknown', { cause: error });

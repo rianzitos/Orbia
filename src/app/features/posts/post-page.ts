@@ -6,6 +6,7 @@ import { Images } from '../../core/images';
 import { PageTitle } from '../../core/page-title';
 import { Session } from '../../core/session';
 import { OrbitContext } from '../../layouts/orbit-context';
+import { AuthorName } from '../../shared/author-name';
 import { CommunityGlyph } from '../../shared/community-glyph';
 import { Loader } from '../../shared/loader';
 import { MarkdownText } from '../../shared/markdown-text';
@@ -23,6 +24,7 @@ import { VoteRing } from './vote-ring';
   selector: 'app-post-page',
   imports: [
     RouterLink,
+    AuthorName,
     CommunityGlyph,
     TimeAgo,
     MarkdownText,
@@ -67,10 +69,9 @@ import { VoteRing } from './vote-ring';
             }}
           </a>
           <span>
-            <a class="hover:underline" [routerLink]="['/u', data.author_username]">{{
-              data.author_name
-            }}</a>, <app-time-ago [date]="data.created_at" />
-            @if (data.updated_at) {
+            <app-author-name [username]="data.author_username" [name]="data.author_name" />,
+            <app-time-ago [date]="data.created_at" />
+            @if (data.updated_at && !data.deleted_at) {
               (editada)
             }
           </span>
@@ -86,6 +87,11 @@ import { VoteRing } from './vote-ring';
           </p>
         }
 
+        @if (data.deleted_at) {
+          <p class="mt-5 max-w-prose text-soft">
+            Quem publicou excluiu a conta e apagou o que tinha escrito aqui. A conversa continua.
+          </p>
+        }
         @if (data.image_path; as path) {
           <a
             class="mt-6 block"
@@ -114,7 +120,7 @@ import { VoteRing } from './vote-ring';
             [heading]="data.title"
             [byline]="'Por ' + data.author_name + ', em ' + data.community_name"
           />
-          @if (!data.removed_at && data.author_id !== session.userId()) {
+          @if (!data.removed_at && !session.isMe(data.author_id)) {
             <a class="btn btn-line mt-5" routerLink="/publicar" [queryParams]="{ de: data.id }">
               <svg lucideCopyPlus aria-hidden="true"></svg> Fazer a minha versão
             </a>

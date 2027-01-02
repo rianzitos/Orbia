@@ -21,6 +21,8 @@ A ORBIA é uma plataforma open source de comunidades. Dá para criar e participa
 
 **O voto mostra a divisão.** O anel em volta do número é a proporção de votos a favor. Um saldo de 5 com o anel cheio é consenso; com o anel pela metade, é briga.
 
+**O sininho não entrega ninguém.** Comentário e resposta avisam quem escreveu e levam direto até lá. Voto chega somado e sem nome.
+
 **Cada comunidade tem um símbolo próprio**, desenhado por código a partir do endereço dela. Nada para enviar e nenhuma imagem para guardar.
 
 **As regras também giram.** Cada regra do site fica presa ao mesmo disco, com um desenho próprio, e ele acompanha a leitura.

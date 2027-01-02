@@ -66,6 +66,18 @@ for (const theme of ['light', 'dark'] as const) {
       await expectNoProblems(page);
     });
 
+    test('notificações', async ({ page }) => {
+      await signIn(page, 'yasmin', '/notificacoes');
+      await expect(page.getByRole('link', { name: /comentou em/ }).first()).toBeVisible();
+      await expectNoProblems(page);
+    });
+
+    test('excluir a conta', async ({ page }) => {
+      await signIn(page, 'helena', '/conta/excluir');
+      await expect(page.getByText(/passa para/).first()).toBeVisible();
+      await expectNoProblems(page);
+    });
+
     test('conta e moderação', async ({ page }) => {
       await signIn(page, 'demo', '/conta');
       await expectNoProblems(page);
